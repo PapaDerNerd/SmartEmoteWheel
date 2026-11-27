@@ -38,7 +38,7 @@ local CATEGORIES = { "Alle", "Eigene", "Kampf", "Magie", "RP", "Handel", "Waffen
 local selectedContext = "CITY_RP"
 local selectedSlotIndex = 1
 local currentFilter, currentCat, gridPage = "", "Alle", 1
-local GRID_COLS, GRID_ROWS, ICON_SIZE, ICON_GAP = 6, 8, 36, 6
+local GRID_COLS, GRID_ROWS, ICON_SIZE, ICON_GAP = 6, 7, 36, 6
 local GRID_SIZE = GRID_COLS * GRID_ROWS
 
 -- ---------------------------------------------------------------------

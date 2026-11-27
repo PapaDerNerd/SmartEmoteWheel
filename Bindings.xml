@@ -1,5 +1,5 @@
 <Bindings>
-	<Binding name="SMARTEMOTEWHEEL_TOGGLE" header="SMARTEMOTEWHEEL">
+	<Binding name="SMARTEMOTEWHEEL_TOGGLE" header="SMARTEMOTEWHEEL" category="ADDONS">
 		SmartEmoteWheel_OnKeyDown()
 	</Binding>
 </Bindings>

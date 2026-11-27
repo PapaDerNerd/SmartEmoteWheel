@@ -1,6 +1,6 @@
 local _, SEW = ...
 
-SEW.VERSION = "0.8.1"
+SEW.VERSION = "0.8.2"
 SEW.lastChatTime = {}
 
 local eventFrame = CreateFrame("Frame")

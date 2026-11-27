@@ -16,7 +16,7 @@ if not exist "%ZIEL%\.." (
 )
 
 REM Spiegelt Lua/TOC/TGA, laesst Entwuerfe (jpeg/png) und dieses Skript weg
-robocopy "%QUELLE%" "%ZIEL%" /MIR /XF *.jpeg *.jpg *.png *.bat *.md *.zip LICENSE .gitignore /XD .git release /NFL /NDL /NJH /NP
+robocopy "%QUELLE%" "%ZIEL%" /MIR /XF *.jpeg *.jpg *.png *.bat *.md *.zip LICENSE .gitignore /XD .git release screenshots /NFL /NDL /NJH /NP
 
 if %ERRORLEVEL% GEQ 8 (
     echo [FEHLER] Kopieren fehlgeschlagen.

@@ -94,7 +94,7 @@ end
 -- ESC schließt das Rad ebenfalls (ohne Auslösen)
 tinsert(UISpecialFrames, "SmartEmoteWheelFrame")
 BINDING_HEADER_SMARTEMOTEWHEEL = "SmartEmoteWheel"
-BINDING_NAME_SMARTEMOTEWHEEL_TOGGLE = "Rad öffnen / auslösen"
+BINDING_NAME_SMARTEMOTEWHEEL_TOGGLE = "Rad öffnen / schließen"
 
 -- Unsichtbarer Klick-Button: Ziel der Tastenbelegung aus den Optionen (SetBindingClick)
 local toggleBtn = CreateFrame("Button", "SmartEmoteWheelToggleButton", UIParent)

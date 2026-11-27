@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.2
+- Tastaturbelegung: Eintrag steht jetzt unter „Addons“ mit Überschrift „SmartEmoteWheel“ (vorher eine leere Zeile „HEADER_SMARTEMOTEWHEEL“ unter „Weitere“)
+- Beschriftung der Taste korrigiert: „Rad öffnen / schließen“
+- Optionen-Fenster: Symbol-Raster mit 7 Reihen, die letzte Reihe überdeckt die Blätter-Knöpfe nicht mehr
+- README mit Screenshots
+
 ## 0.8.1
 - Slots-Bereich im Optionen-Fenster größer, Namen der zweiten Reihe werden nicht mehr verdeckt
 - Optionen-Fenster höher (600 px), Symbol-Raster mit 48 Icons pro Seite

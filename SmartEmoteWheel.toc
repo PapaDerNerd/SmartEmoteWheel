@@ -2,7 +2,7 @@
 ## Title: SmartEmoteWheel
 ## Notes: Kontextabhängiges Emote- und Sound-/Voice-Makro-Rad für WoW: Forever
 ## Author: PapaDerNerd
-## Version: 0.8.1
+## Version: 0.8.2
 ## SavedVariables: SmartEmoteWheelDB
 ## SavedVariablesPerCharacter: SmartEmoteWheelCharDB
 

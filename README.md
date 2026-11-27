@@ -6,6 +6,15 @@ Ein Tastendruck öffnet ein Rad mit 8 Slots. Welche Emotes und Sprüche darauf l
 
 *English version below.*
 
+<p align="center">
+  <img src="screenshots/wheel.png" alt="Das Rad mit Vorschau des Spruchs" width="360">
+  <img src="screenshots/wheel-warcry.png" alt="Kriegsruf mit Sprechblase im Spiel" width="460">
+</p>
+
+<p align="center">
+  <img src="screenshots/options.png" alt="Optionen-Fenster: Kontexte, Slots, Bearbeitung und Symbol-Raster" width="820">
+</p>
+
 ---
 
 ## Funktionen
@@ -47,7 +56,7 @@ Interface\AddOns\SmartEmoteWheel\Icons\sew_attack.tga
 | Slot auslösen | Linksklick auf den Slot |
 | Rad schließen ohne Auslösen | Taste nochmal, ESC |
 | Optionen | Knopf oben am Rad oder `/sew config` |
-| Taste belegen | Optionen → Knopf „Taste“ unten rechts → gewünschte Taste drücken |
+| Taste belegen | Optionen → Knopf „Taste“ unten rechts → gewünschte Taste drücken, oder *ESC → Optionen → Tastaturbelegung → Addons → SmartEmoteWheel* |
 
 ## Befehle
 
