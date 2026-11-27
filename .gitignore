@@ -1,0 +1,16 @@
+# Lokaler Sync mit eigenem Spielpfad
+sync.bat
+
+# Entwurfsgrafiken (im Spiel werden nur die .tga genutzt)
+Icons/*.jpeg
+Icons/*.jpg
+Icons/*.png
+
+# Release-Builds
+*.zip
+release/
+
+# System
+Thumbs.db
+Desktop.ini
+.DS_Store
