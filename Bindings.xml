@@ -1,0 +1,5 @@
+<Bindings>
+	<Binding name="SMARTEMOTEWHEEL_TOGGLE" header="SMARTEMOTEWHEEL">
+		SmartEmoteWheel_OnKeyDown()
+	</Binding>
+</Bindings>
