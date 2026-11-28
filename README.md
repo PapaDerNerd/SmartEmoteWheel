@@ -1,5 +1,7 @@
 # SmartEmoteWheel
 
+[![CurseForge](https://img.shields.io/badge/CurseForge-SmartEmoteWheel-F16436?logo=curseforge&logoColor=white)](https://www.curseforge.com/wow/addons/smartemotewheel) [![GitHub Release](https://img.shields.io/github/v/release/PapaDerNerd/SmartEmoteWheel)](https://github.com/PapaDerNerd/SmartEmoteWheel/releases/latest)
+
 **Kontextabhängiges Emote- und Spruch-Rad für WoW: Forever** (Interface 16001)
 
 Ein Tastendruck öffnet ein Rad mit 8 Slots. Welche Emotes und Sprüche darauf liegen, hängt davon ab, was du gerade machst: Handeln, Kämpfen, Dungeon, Reiten, Angeln, Stadt-RP … Die Sprüche passen sich deinem Volk und Geschlecht an – ein Ork klingt anders als ein Gnom.
@@ -35,6 +37,10 @@ Ein Tastendruck öffnet ein Rad mit 8 Slots. Welche Emotes und Sprüche darauf l
 - **Deutsch und Englisch:** automatisch nach Spiel-Client, umschaltbar in den Optionen oder mit `/sew lang de|en|auto`
 
 ## Installation
+
+**Am einfachsten über [CurseForge](https://www.curseforge.com/wow/addons/smartemotewheel):** Mit der CurseForge-App wird das Addon automatisch installiert und aktuell gehalten.
+
+Oder von Hand:
 
 1. Neuestes Release-ZIP unter [Releases](../../releases) herunterladen.
 2. Den Ordner `SmartEmoteWheel` entpacken nach
@@ -125,10 +131,10 @@ Lua-Dateien bitte als **UTF-8** speichern, sonst werden Umlaute im Spiel falsch 
 
 Press a key to open an 8-slot radial menu. The slots change with what you're doing: trading, dead, PvP, dungeon, combat, group, mounted, crafting/fishing, city RP, or out in the world. Optional voice lines are picked to match your character's race and gender. The addon is available in **English and German**: it follows your game client automatically, or you can switch it in the options or with `/sew lang en|de|auto`.
 
-**Install:** download the latest release ZIP and extract the `SmartEmoteWheel` folder into `…\_forever_\Interface\AddOns\`.
+**Install:** get it on [CurseForge](https://www.curseforge.com/wow/addons/smartemotewheel) (the CurseForge app installs and updates it for you), or download the latest release ZIP and extract the `SmartEmoteWheel` folder into `…\_forever_\Interface\AddOns\`.
 
 **Use:**
-- Bind a key in the options window (`/sew config` → "Taste" button) or under *ESC → Key Bindings*.
+- Bind a key in the options window (`/sew config` → "Key" button) or under *ESC → Key Bindings → AddOns*.
 - The key opens and closes the wheel. Left-click a slot to fire it.
 - `/sew help` lists all commands.
 
