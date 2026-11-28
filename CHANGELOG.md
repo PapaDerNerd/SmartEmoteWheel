@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+- **Englische Übersetzung / English translation:** Oberfläche, Rad, Optionen-Fenster, Kontexte, Standard-Slots, Symbol-Namen, Befehle und Tastenbelegung
+- **Englische Völker-Sprüche** für alle 8 Völker und alle 8 Kategorien
+- Sprache automatisch nach Spiel-Client (deDE = Deutsch, sonst Englisch) oder fest per Optionen → „Sprache“ bzw. `/sew lang de|en|auto` (danach `/reload`)
+- Unveränderte Standard-Slots wechseln beim Sprachwechsel mit, eigene Texte bleiben erhalten
+- Optionen-Fenster wird erst beim ersten Öffnen aufgebaut
+
 ## 0.8.2
 - Tastaturbelegung: Eintrag steht jetzt unter „Addons“ mit Überschrift „SmartEmoteWheel“ (vorher eine leere Zeile „HEADER_SMARTEMOTEWHEEL“ unter „Weitere“)
 - Beschriftung der Taste korrigiert: „Rad öffnen / schließen“

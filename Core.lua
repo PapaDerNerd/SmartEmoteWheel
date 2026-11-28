@@ -1,6 +1,6 @@
 local _, SEW = ...
 
-SEW.VERSION = "0.8.2"
+SEW.VERSION = "0.9.0"
 SEW.lastChatTime = {}
 
 local eventFrame = CreateFrame("Frame")
@@ -18,15 +18,18 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
         SmartEmoteWheelDB.localSoundId = SmartEmoteWheelDB.localSoundId or 0
         SmartEmoteWheelDB.enableVoiceLines = (SmartEmoteWheelDB.enableVoiceLines == nil) and true or SmartEmoteWheelDB.enableVoiceLines
         SmartEmoteWheelDB.pinPosition = (SmartEmoteWheelDB.pinPosition == nil) and false or SmartEmoteWheelDB.pinPosition
+        SmartEmoteWheelDB.language = SmartEmoteWheelDB.language or "auto"
         SEW.db = SmartEmoteWheelDB
+        SEW:ResolveLanguage()
+        SEW.Contexts:ApplyLanguage()
         SEW.Contexts:EnsureSavedProfiles()
 
         local pInfo = SEW.Voices:GetPlayerInfo()
         print(string.format(
-            "|cff33ff99SmartEmoteWheel|r v%s geladen (%s / %s, 10 Kontexte). Befehle: /sew, /sew config, /sew help",
+            "|cff33ff99SmartEmoteWheel|r " .. SEW.T("v%s geladen (%s / %s, 10 Kontexte). Befehle: /sew, /sew config, /sew help"),
             SEW.VERSION,
             pInfo.localizedRace,
-            pInfo.sexLabel
+            SEW.T(pInfo.sexLabel)
         ))
     elseif event == "TRADE_SHOW" then
         SEW.Contexts.tradeOpen = true
@@ -93,33 +96,41 @@ SlashCmdList["SMARTEMOTEWHEEL"] = function(msg)
         end
     elseif cmd == "AUTO" then
         SEW.db.manualContext = "AUTO"
-        print("|cff33ff99SmartEmoteWheel|r: Kontext auf AUTOMATIK gesetzt.")
+        print("|cff33ff99SmartEmoteWheel|r: " .. SEW.T("Kontext auf AUTOMATIK gesetzt."))
     elseif cmd == "CTX" and SEW.DefaultProfiles[rest] then
         SEW.db.manualContext = rest
-        print("|cff33ff99SmartEmoteWheel|r: Kontext fixiert auf |cffffd100" .. rest .. "|r.")
+        print("|cff33ff99SmartEmoteWheel|r: " .. SEW.T("Kontext fixiert auf |cffffd100%s|r."):format(SEW.Contexts:Label(rest)))
     elseif cmd == "VOICE" then
         SEW.db.enableVoiceLines = not SEW.db.enableVoiceLines
-        print("|cff33ff99SmartEmoteWheel|r: Rassen-/Geschlechts-Sprüche: " .. (SEW.db.enableVoiceLines and "|cff00ff00AN|r" or "|cffff5555AUS|r"))
+        print("|cff33ff99SmartEmoteWheel|r: " .. SEW.T("Völker-Sprüche: %s"):format(SEW.db.enableVoiceLines and ("|cff00ff00" .. SEW.T("AN") .. "|r") or ("|cffff5555" .. SEW.T("AUS") .. "|r")))
     elseif cmd == "PIN" then
         SEW.db.pinPosition = not SEW.db.pinPosition
-        print("|cff33ff99SmartEmoteWheel|r: Position fixieren: " .. (SEW.db.pinPosition and "|cff00ff00AN (gespeicherte Position)|r" or "|cffffd100AUS (Mauszeiger)|r"))
+        print("|cff33ff99SmartEmoteWheel|r: " .. SEW.T("Position fixieren: %s"):format(SEW.db.pinPosition and ("|cff00ff00" .. SEW.T("AN (gespeicherte Position)") .. "|r") or ("|cffffd100" .. SEW.T("AUS (Mauszeiger)") .. "|r")))
     elseif cmd == "RESETPOS" then
         SEW.db.wheelPos = nil
         if SEW.ResetWheelPosition then
             SEW:ResetWheelPosition()
         end
-        print("|cff33ff99SmartEmoteWheel|r: Rad-Position zurückgesetzt.")
+        print("|cff33ff99SmartEmoteWheel|r: " .. SEW.T("Rad-Position zurückgesetzt."))
     elseif cmd == "TESTVOICE" then
         local info = SEW.Voices:GetPlayerInfo()
         local cat = (rest ~= "" and rest) or "WARCRY"
         local map = { WARCRY = "warCry", JOKE = "joke", OOM = "oom", GREET = "greet", BYE = "bye", HELP = "help", CHEER = "cheer", HEAL = "heal" }
         local line = SEW.Voices:PickLine(map[cat] or "warCry")
-        print(string.format("|cff33ff99SmartEmoteWheel|r [%s (%s) / %s]: %s", info.raceToken, info.sexLabel, cat, tostring(line)))
+        print(string.format("|cff33ff99SmartEmoteWheel|r [%s (%s) / %s]: %s", info.raceToken, SEW.T(info.sexLabel), cat, tostring(line)))
+    elseif cmd == "LANG" or cmd == "LANGUAGE" or cmd == "SPRACHE" then
+        local v = rest:lower()
+        if v == "de" or v == "en" or v == "auto" then
+            SEW.db.language = v
+            print("|cff33ff99SmartEmoteWheel|r: " .. SEW.T("Sprache geändert – bitte /reload eingeben."))
+        else
+            print("|cff33ff99SmartEmoteWheel|r: /sew lang de | en | auto  (" .. SEW.T("Sprache") .. ": " .. (SEW.db.language or "auto") .. ")")
+        end
     else
-        print("|cff33ff99SmartEmoteWheel|r v" .. SEW.VERSION .. " – Befehle:")
-        print("  /sew – Rad öffnen/schließen | /sew config – Optionen")
-        print("  /sew pin | /sew resetpos | /sew auto | /sew ctx <KONTEXT> | /sew voice | /sew testvoice <KAT>")
-        print("  Taste belegen: /sew config -> Button 'Taste' unten rechts, oder ESC > Tastaturbelegung > AddOns/Weitere")
+        print("|cff33ff99SmartEmoteWheel|r v" .. SEW.VERSION .. " – " .. SEW.T("Befehle:"))
+        print(SEW.T("  /sew – Rad öffnen/schließen | /sew config – Optionen"))
+        print(SEW.T("  /sew pin | /sew resetpos | /sew auto | /sew ctx <KONTEXT> | /sew voice | /sew testvoice <KAT> | /sew lang de|en|auto"))
+        print(SEW.T("  Taste belegen: /sew config -> Knopf 'Taste' unten rechts, oder ESC > Tastaturbelegung > Addons"))
     end
 end
 

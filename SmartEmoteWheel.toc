@@ -1,12 +1,14 @@
 ## Interface: 16001
 ## Title: SmartEmoteWheel
-## Notes: Kontextabhängiges Emote- und Sound-/Voice-Makro-Rad für WoW: Forever
+## Notes: Context-aware emote & voice-line wheel / Kontextabhängiges Emote- und Spruch-Rad
 ## Author: PapaDerNerd
-## Version: 0.8.2
+## Version: 0.9.0
 ## SavedVariables: SmartEmoteWheelDB
 ## SavedVariablesPerCharacter: SmartEmoteWheelCharDB
 
+Locale.lua
 Voices.lua
+VoicesEN.lua
 Contexts.lua
 Core.lua
 WheelUI.lua

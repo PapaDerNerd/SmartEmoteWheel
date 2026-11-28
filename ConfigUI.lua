@@ -7,6 +7,7 @@ local _, SEW = ...
 --  Alle Änderungen werden sofort übernommen.
 -- =====================================================================
 
+local T = SEW.T
 local BD = BackdropTemplateMixin and "BackdropTemplate" or nil
 local FALLBACK_ICON = "Interface\\Icons\\INV_Misc_Note_01"
 
@@ -113,14 +114,14 @@ end
 
 local function VoiceLabel(v)
     for _, c in ipairs(VOICE_CHOICES) do
-        if c.value == v then return c.label end
+        if c.value == v then return T(c.label) end
     end
-    return v or "keine"
+    return v or T("keine")
 end
 
 local function EmoteLabel(token)
     for _, e in ipairs(EMOTE_CHOICES) do
-        if e[1] == token then return e[2] end
+        if e[1] == token then return T(e[2]) end
     end
     return nil
 end
@@ -134,7 +135,11 @@ end
 -- ---------------------------------------------------------------------
 -- Hauptfenster
 -- ---------------------------------------------------------------------
-local cfg = CreateFrame("Frame", "SmartEmoteWheelConfigFrame", UIParent, BD)
+local cfg, Status, RefreshAll, RefreshSlots, RefreshEditor, RefreshGrid, RefreshContexts
+local built = false
+
+local function Build()
+cfg = CreateFrame("Frame", "SmartEmoteWheelConfigFrame", UIParent, BD)
 cfg:SetSize(800, 600)
 cfg:SetPoint("CENTER")
 cfg:SetFrameStrata("DIALOG")
@@ -157,7 +162,7 @@ end
 
 local title = cfg:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 title:SetPoint("TOP", 0, -16)
-title:SetText("SmartEmoteWheel – Optionen")
+title:SetText(T("SmartEmoteWheel – Optionen"))
 
 local closeBtn = CreateFrame("Button", nil, cfg, "UIPanelCloseButton")
 closeBtn:SetPoint("TOPRIGHT", -5, -5)
@@ -165,12 +170,10 @@ closeBtn:SetPoint("TOPRIGHT", -5, -5)
 local statusLabel = cfg:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 statusLabel:SetPoint("BOTTOM", 0, 52)
 
-local function Status(text)
+Status = function(text)
     statusLabel:SetText(text or "")
 end
 
--- Vorwärtsdeklarationen
-local RefreshAll, RefreshSlots, RefreshEditor, RefreshGrid, RefreshContexts
 
 -- ---------------------------------------------------------------------
 -- Popup-Auswahlliste (für Emote und Voice)
@@ -216,7 +219,7 @@ end
 -- ---------------------------------------------------------------------
 -- LINKS: Kontexte + Allgemein
 -- ---------------------------------------------------------------------
-Label(cfg, "Kontexte", 24, -46)
+Label(cfg, T("Kontexte"), 24, -46)
 local ctxButtons = {}
 for i, key in ipairs(SEW.ContextOrder) do
     local b = Button(cfg, key, 145, 24)
@@ -235,21 +238,21 @@ local ctxHint = cfg:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 ctxHint:SetPoint("TOPLEFT", 22, -330)
 ctxHint:SetWidth(145)
 ctxHint:SetJustifyH("LEFT")
-ctxHint:SetText("|cff00ff00>|r = gerade aktiv")
+ctxHint:SetText(T("|cff00ff00>|r = gerade aktiv"))
 
-Label(cfg, "Allgemein", 24, -352)
-local voiceCheck = CheckBox(cfg, "Völker-Sprüche", 20, -370)
+Label(cfg, T("Allgemein"), 24, -352)
+local voiceCheck = CheckBox(cfg, T("Völker-Sprüche"), 20, -370)
 voiceCheck:SetScript("OnClick", function(self)
     SEW.db.enableVoiceLines = self:GetChecked() and true or false
     RefreshEditor(); UpdateWheel()
 end)
-Tooltip(voiceCheck, "Völker-Sprüche", "Slots mit Voice-Kategorie sagen einen zufälligen, zu Volk und Geschlecht passenden Spruch statt des festen Chat-Texts.")
+Tooltip(voiceCheck, T("Völker-Sprüche"), T("Slots mit Voice-Kategorie sagen einen zufälligen, zu Volk und Geschlecht passenden Spruch statt des festen Chat-Texts."))
 
-local pinCheck = CheckBox(cfg, "Rad-Position fixieren", 20, -394)
+local pinCheck = CheckBox(cfg, T("Rad-Position fixieren"), 20, -394)
 pinCheck:SetScript("OnClick", function(self)
     SEW.db.pinPosition = self:GetChecked() and true or false
 end)
-Tooltip(pinCheck, "Rad-Position fixieren", "An: Rad öffnet an der gespeicherten Stelle. Aus: am Mauszeiger.")
+Tooltip(pinCheck, T("Rad-Position fixieren"), T("An: Rad öffnet an der gespeicherten Stelle. Aus: am Mauszeiger."))
 
 local fixBtn = Button(cfg, "", 145, 22)
 fixBtn:SetPoint("TOPLEFT", 20, -424)
@@ -261,7 +264,33 @@ fixBtn:SetScript("OnClick", function()
     end
     RefreshContexts(); UpdateWheel()
 end)
-Tooltip(fixBtn, "Kontext im Rad", "Fixiert das Rad dauerhaft auf den gewählten Kontext oder schaltet zurück auf Automatik.")
+Tooltip(fixBtn, T("Kontext im Rad"), T("Fixiert das Rad dauerhaft auf den gewählten Kontext oder schaltet zurück auf Automatik."))
+
+local langBtn = Button(cfg, "", 145, 22)
+langBtn:SetPoint("TOPLEFT", 20, -450)
+local LANG_ORDER = { "auto", "de", "en" }
+local function LangName(v)
+    if v == "de" then return T("Deutsch") end
+    if v == "en" then return T("Englisch") end
+    local eff = (GetLocale and GetLocale() == "deDE") and "de" or "en"
+    return T("Auto") .. " (" .. (eff == "de" and "DE" or "EN") .. ")"
+end
+local function UpdateLangButton()
+    langBtn:SetText(T("Sprache: %s"):format(LangName(SEW.db.language or "auto")))
+end
+langBtn.Update = UpdateLangButton
+langBtn:SetScript("OnClick", function()
+    local cur = SEW.db.language or "auto"
+    local nextV = "auto"
+    for i, v in ipairs(LANG_ORDER) do
+        if v == cur then nextV = LANG_ORDER[i % #LANG_ORDER + 1] break end
+    end
+    SEW.db.language = nextV
+    UpdateLangButton()
+    Status("|cffffd100" .. T("Sprache geändert – bitte /reload eingeben.") .. "|r")
+end)
+Tooltip(langBtn, T("Sprache"), T("Sprache der Oberfläche und Sprüche. Auto = nach Spiel-Client. Wird nach /reload übernommen."))
+cfg.langBtn = langBtn
 
 -- ---------------------------------------------------------------------
 -- MITTE oben: 8 Slots, per Ziehen sortierbar
@@ -272,7 +301,7 @@ slotBox:SetPoint("TOPLEFT", 178, -46)
 Backdrop(slotBox)
 
 local slotHeader = Label(slotBox, "", 12, -10, "GameFontNormal")
-Label(slotBox, "Klicken = bearbeiten, ziehen = sortieren", 12, -26, "GameFontDisableSmall")
+Label(slotBox, T("Klicken = bearbeiten, ziehen = sortieren"), 12, -26, "GameFontDisableSmall")
 
 local slotButtons = {}
 local dragFrom = nil
@@ -295,7 +324,7 @@ local function MoveSlot(from, to)
     if not slots[from] or not slots[to] or from == to then return end
     slots[from], slots[to] = slots[to], slots[from]
     selectedSlotIndex = to
-    Status("|cff00ff00Slot " .. from .. " und " .. to .. " getauscht.|r")
+    Status("|cff00ff00" .. T("Slot %d und %d getauscht."):format(from, to) .. "|r")
     RefreshAll(); UpdateWheel()
 end
 
@@ -348,12 +377,12 @@ for i = 1, 8 do
     slotButtons[i] = b
 end
 
-local moveLeft = Button(slotBox, "< Nach vorne", 132, 20)
+local moveLeft = Button(slotBox, T("< Nach vorne"), 132, 20)
 moveLeft:SetPoint("BOTTOMLEFT", 14, 10)
 moveLeft:SetScript("OnClick", function()
     MoveSlot(selectedSlotIndex, (selectedSlotIndex - 2) % 8 + 1)
 end)
-local moveRight = Button(slotBox, "Nach hinten >", 132, 20)
+local moveRight = Button(slotBox, T("Nach hinten >"), 132, 20)
 moveRight:SetPoint("BOTTOMRIGHT", -14, 10)
 moveRight:SetScript("OnClick", function()
     MoveSlot(selectedSlotIndex, selectedSlotIndex % 8 + 1)
@@ -367,37 +396,37 @@ editBox:SetSize(300, 236)
 editBox:SetPoint("TOPLEFT", 178, -284)
 Backdrop(editBox)
 
-local editHeader = Label(editBox, "Slot bearbeiten", 12, -10)
+local editHeader = Label(editBox, T("Slot bearbeiten"), 12, -10)
 
-Label(editBox, "Titel:", 12, -36, "GameFontHighlightSmall")
+Label(editBox, T("Titel:"), 12, -36, "GameFontHighlightSmall")
 local titleEdit = EditBox(editBox, 80, -31, 205)
 
-Label(editBox, "Emote:", 12, -64, "GameFontHighlightSmall")
+Label(editBox, T("Emote:"), 12, -64, "GameFontHighlightSmall")
 local emoteEdit = EditBox(editBox, 80, -59, 110)
-local emoteListBtn = Button(editBox, "Liste", 86, 22)
+local emoteListBtn = Button(editBox, T("Liste"), 86, 22)
 emoteListBtn:SetPoint("TOPLEFT", 198, -59)
 
-Label(editBox, "Voice:", 12, -92, "GameFontHighlightSmall")
-local voiceBtn = Button(editBox, "keine", 205, 22)
+Label(editBox, T("Voice:"), 12, -92, "GameFontHighlightSmall")
+local voiceBtn = Button(editBox, T("keine"), 205, 22)
 voiceBtn:SetPoint("TOPLEFT", 76, -87)
 
-Label(editBox, "Chat-Text:", 12, -120, "GameFontHighlightSmall")
+Label(editBox, T("Chat-Text:"), 12, -120, "GameFontHighlightSmall")
 local chatEdit = EditBox(editBox, 80, -115, 205)
 
-Label(editBox, "Symbol:", 12, -148, "GameFontHighlightSmall")
+Label(editBox, T("Symbol:"), 12, -148, "GameFontHighlightSmall")
 local iconPreview = editBox:CreateTexture(nil, "ARTWORK")
 iconPreview:SetSize(24, 24)
 iconPreview:SetPoint("TOPLEFT", 76, -141)
 iconPreview:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 local pathEdit = EditBox(editBox, 110, -142, 175)
-Tooltip(pathEdit, "Symbol-Pfad", "Eigener Texturpfad ohne Endung, z. B. Interface\\Icons\\INV_Misc_Gem_Ruby_01. Mit Enter übernehmen.")
+Tooltip(pathEdit, T("Symbol-Pfad"), T("Eigener Texturpfad ohne Endung, z. B. Interface\\Icons\\INV_Misc_Gem_Ruby_01. Mit Enter übernehmen."))
 
-local groupCheck = CheckBox(editBox, "Gruppe/Raid", 10, -168)
-local sayCheck = CheckBox(editBox, "Solo: /sagen", 108, -168)
-local targetCheck = CheckBox(editBox, "Auf Ziel", 206, -168)
-Tooltip(groupCheck, "Gruppe/Raid", "In einer Gruppe wird der Text im Gruppen- bzw. Raidchat gesendet.")
-Tooltip(sayCheck, "Solo: /sagen", "Ohne Gruppe (oder wenn Gruppe aus ist) wird der Text per /sagen gesendet.")
-Tooltip(targetCheck, "Auf Ziel", "Das Emote wird auf dein aktuelles Ziel ausgeführt (z. B. „winkt Grunzi zu“).")
+local groupCheck = CheckBox(editBox, T("Gruppe/Raid"), 10, -168)
+local sayCheck = CheckBox(editBox, T("Solo: /sagen"), 108, -168)
+local targetCheck = CheckBox(editBox, T("Auf Ziel"), 206, -168)
+Tooltip(groupCheck, T("Gruppe/Raid"), T("In einer Gruppe wird der Text im Gruppen- bzw. Raidchat gesendet."))
+Tooltip(sayCheck, T("Solo: /sagen"), T("Ohne Gruppe (oder wenn Gruppe aus ist) wird der Text per /sagen gesendet."))
+Tooltip(targetCheck, T("Auf Ziel"), T("Das Emote wird auf dein aktuelles Ziel ausgeführt (z. B. „winkt Grunzi zu“)."))
 
 local previewText = editBox:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 previewText:SetPoint("TOPLEFT", 12, -198)
@@ -412,7 +441,7 @@ titleEdit:SetScript("OnTextChanged", function(self)
     if not self:HasFocus() then return end
     local s = GetSlot(); if not s then return end
     local t = Trim(self:GetText())
-    s.title = (t ~= "") and t or "Slot"
+    s.title = (t ~= "") and t or T("Slot")
     RefreshSlots(); UpdateWheel()
 end)
 
@@ -431,9 +460,9 @@ end)
 emoteEdit:SetScript("OnEditFocusLost", function() RefreshEditor(); UpdateWheel() end)
 
 emoteListBtn:SetScript("OnClick", function(self)
-    local items = { { text = "|cff999999(kein Emote)|r", value = "" } }
+    local items = { { text = T("|cff999999(kein Emote)|r"), value = "" } }
     for _, e in ipairs(EMOTE_CHOICES) do
-        items[#items + 1] = { text = e[2] .. " |cff999999" .. e[1] .. "|r", value = e[1] }
+        items[#items + 1] = { text = T(e[2]) .. " |cff999999" .. e[1] .. "|r", value = e[1] }
     end
     ShowPopup(self, items, function(item) ApplyEmote(item.value) end)
 end)
@@ -441,7 +470,7 @@ end)
 voiceBtn:SetScript("OnClick", function(self)
     local items = {}
     for _, c in ipairs(VOICE_CHOICES) do
-        items[#items + 1] = { text = c.label, value = c.value }
+        items[#items + 1] = { text = T(c.label), value = c.value }
     end
     ShowPopup(self, items, function(item)
         local s = GetSlot(); if not s then return end
@@ -493,14 +522,14 @@ pickerBox:SetSize(290, 474)
 pickerBox:SetPoint("TOPLEFT", 488, -46)
 Backdrop(pickerBox)
 
-Label(pickerBox, "Suche:", 12, -14, "GameFontHighlightSmall")
+Label(pickerBox, T("Suche:"), 12, -14, "GameFontHighlightSmall")
 local filterEdit = EditBox(pickerBox, 58, -9, 160)
 local clearFilterBtn = Button(pickerBox, "X", 40, 20)
 clearFilterBtn:SetPoint("LEFT", filterEdit, "RIGHT", 6, 0)
 
 local catButtons = {}
 for i, cat in ipairs(CATEGORIES) do
-    local b = Button(pickerBox, cat, 66, 20)
+    local b = Button(pickerBox, T(cat), 66, 20)
     local col = (i - 1) % 4
     local row = math.floor((i - 1) / 4)
     b:SetPoint("TOPLEFT", 10 + col * 68, -38 - row * 22)
@@ -532,17 +561,17 @@ for i = 1, GRID_SIZE do
     b:SetScript("OnEnter", function(self)
         if not self.item then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(self.item.label, 1, 0.82, 0)
-        GameTooltip:AddLine(self.item.cat or "", 0.6, 0.8, 1)
+        GameTooltip:SetText(T(self.item.label), 1, 0.82, 0)
+        GameTooltip:AddLine(T(self.item.cat) or "", 0.6, 0.8, 1)
         GameTooltip:AddLine(self.item.path, 0.7, 0.7, 0.7, true)
-        GameTooltip:AddLine("Klick: für Slot " .. selectedSlotIndex .. " übernehmen", 0.4, 1, 0.4)
+        GameTooltip:AddLine(T("Klick: für Slot %d übernehmen"):format(selectedSlotIndex), 0.4, 1, 0.4)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     b:SetScript("OnClick", function(self)
         if self.item then
             SetSlotIcon(self.item.path)
-            Status("|cff00ff00Symbol „" .. self.item.label .. "“ gesetzt.|r")
+            Status("|cff00ff00" .. T("Symbol „%s“ gesetzt."):format(T(self.item.label)) .. "|r")
         end
     end)
     gridButtons[i] = b
@@ -575,25 +604,25 @@ end)
 -- ---------------------------------------------------------------------
 -- UNTEN: Zurücksetzen + Taste
 -- ---------------------------------------------------------------------
-local slotResetBtn = Button(cfg, "Slot Standard", 130, 26)
+local slotResetBtn = Button(cfg, T("Slot Standard"), 130, 26)
 slotResetBtn:SetPoint("BOTTOMLEFT", 20, 18)
 slotResetBtn:SetScript("OnClick", function()
     local def = SEW.DefaultProfiles[selectedContext]
     if def and def.slots[selectedSlotIndex] then
         GetProfile().slots[selectedSlotIndex] = SEW.CopySlot(def.slots[selectedSlotIndex])
-        Status("|cffffd100Slot " .. selectedSlotIndex .. " auf Standard gesetzt.|r")
+        Status("|cffffd100" .. T("Slot %d auf Standard gesetzt."):format(selectedSlotIndex) .. "|r")
         RefreshAll(); UpdateWheel()
     end
 end)
 
-local ctxResetBtn = Button(cfg, "Kontext Standard", 150, 26)
+local ctxResetBtn = Button(cfg, T("Kontext Standard"), 150, 26)
 ctxResetBtn:SetPoint("LEFT", slotResetBtn, "RIGHT", 8, 0)
 ctxResetBtn:SetScript("OnClick", function()
     SEW.Contexts:ResetProfile(selectedContext)
-    Status("|cffffd100Kontext auf Standard gesetzt.|r")
+    Status("|cffffd100" .. T("Kontext auf Standard gesetzt.") .. "|r")
     RefreshAll(); UpdateWheel()
 end)
-Tooltip(ctxResetBtn, "Kontext Standard", "Setzt alle 8 Slots dieses Kontexts (inkl. Reihenfolge) auf die Standardwerte zurück.")
+Tooltip(ctxResetBtn, T("Kontext Standard"), T("Setzt alle 8 Slots dieses Kontexts (inkl. Reihenfolge) auf die Standardwerte zurück."))
 
 local keyBtn = Button(cfg, "", 230, 26)
 keyBtn:SetPoint("BOTTOMRIGHT", -20, 18)
@@ -601,10 +630,10 @@ local capturing = false
 
 local function UpdateKeyButton()
     if capturing then
-        keyBtn:SetText("|cffffd100Taste drücken... (ESC = Abbruch)|r")
+        keyBtn:SetText("|cffffd100" .. T("Taste drücken... (ESC = Abbruch)") .. "|r")
     else
         local k = SEW.GetBoundKey and SEW:GetBoundKey()
-        keyBtn:SetText("Taste: " .. (k and ("|cff00ff00" .. k .. "|r") or "|cffff5555nicht belegt|r"))
+        keyBtn:SetText(T("Taste: %s"):format(k and ("|cff00ff00" .. k .. "|r") or ("|cffff5555" .. T("nicht belegt") .. "|r")))
     end
 end
 
@@ -618,7 +647,7 @@ end
 keyBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 keyBtn:SetScript("OnClick", function(_, button)
     if button == "RightButton" then
-        if SEW:SetWheelKey(nil) then Status("|cffffd100Taste entfernt.|r") end
+        if SEW:SetWheelKey(nil) then Status("|cffffd100" .. T("Taste entfernt.") .. "|r") end
         StopCapture()
         return
     end
@@ -629,13 +658,13 @@ keyBtn:SetScript("OnClick", function(_, button)
         if key == "LSHIFT" or key == "RSHIFT" or key == "LCTRL" or key == "RCTRL" or key == "LALT" or key == "RALT" then return end
         local combo = (IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown() and "CTRL-" or "") .. (IsShiftKeyDown() and "SHIFT-" or "") .. key
         if SEW:SetWheelKey(combo) then
-            Status("|cff00ff00Taste " .. combo .. " gespeichert.|r")
+            Status("|cff00ff00" .. T("Taste %s gespeichert."):format(combo) .. "|r")
         end
         StopCapture()
     end)
     UpdateKeyButton()
 end)
-Tooltip(keyBtn, "Taste für das Rad", "Linksklick: neue Taste drücken (auch mit Shift/Strg/Alt). Rechtsklick: Belegung entfernen. Die Taste öffnet/schließt das Rad, Slots per Linksklick auslösen.")
+Tooltip(keyBtn, T("Taste für das Rad"), T("Linksklick: neue Taste drücken (auch mit Shift/Strg/Alt). Rechtsklick: Belegung entfernen. Die Taste öffnet/schließt das Rad, Slots per Linksklick auslösen."))
 
 -- ---------------------------------------------------------------------
 -- Refresh
@@ -643,8 +672,7 @@ Tooltip(keyBtn, "Taste für das Rad", "Linksklick: neue Taste drücken (auch mit
 function RefreshContexts()
     local active = SEW.Contexts:Detect()
     for _, b in ipairs(ctxButtons) do
-        local prof = SEW.db.profiles[b.key] or SEW.DefaultProfiles[b.key]
-        local label = (prof and prof.label) or b.key
+        local label = SEW.Contexts:Label(b.key)
         if b.key == active then label = "|cff00ff00>|r " .. label end
         if SEW.db.manualContext == b.key then label = label .. " |cffffd100[Fix]|r" end
         b:SetText(label)
@@ -652,22 +680,23 @@ function RefreshContexts()
     end
     local prof = GetProfile()
     if SEW.db.manualContext == selectedContext then
-        fixBtn:SetText("Rad: zurück auf Auto")
+        fixBtn:SetText(T("Rad: zurück auf Auto"))
     else
-        fixBtn:SetText("Rad fix: " .. (prof.label or selectedContext))
+        fixBtn:SetText(T("Rad fix: %s"):format(SEW.Contexts:Label(selectedContext)))
     end
     voiceCheck:SetChecked(SEW.db.enableVoiceLines and true or false)
     pinCheck:SetChecked(SEW.db.pinPosition and true or false)
+    if cfg.langBtn then cfg.langBtn.Update() end
 end
 
 function RefreshSlots()
     local prof = GetProfile()
-    slotHeader:SetText("Slots: |cffffffff" .. (prof.label or selectedContext) .. "|r")
+    slotHeader:SetText(T("Slots: |cffffffff%s|r"):format(SEW.Contexts:Label(selectedContext)))
     for i = 1, 8 do
         local s = prof.slots[i] or {}
         local b = slotButtons[i]
         b.icon:SetTexture(s.icon or FALLBACK_ICON)
-        b.name:SetText(s.title or "Slot")
+        b.name:SetText(s.title or T("Slot"))
         if i == selectedSlotIndex then
             b.sel:Show(); b.name:SetTextColor(1, 0.82, 0)
         else
@@ -678,7 +707,7 @@ end
 
 function RefreshEditor()
     local s = GetSlot() or {}
-    editHeader:SetText("Slot " .. selectedSlotIndex .. " bearbeiten")
+    editHeader:SetText(T("Slot %d bearbeiten"):format(selectedSlotIndex))
     if not titleEdit:HasFocus() then titleEdit:SetText(s.title or "") end
     if not emoteEdit:HasFocus() then emoteEdit:SetText(s.emote or "") end
     if not chatEdit:HasFocus() then chatEdit:SetText(s.chat or "") end
@@ -689,7 +718,7 @@ function RefreshEditor()
     iconPreview:SetTexture(s.icon or FALLBACK_ICON)
     voiceBtn:SetText(VoiceLabel(s.voiceCategory))
     local eLabel = s.emote and EmoteLabel(s.emote)
-    emoteListBtn:SetText(eLabel or "Liste")
+    emoteListBtn:SetText(eLabel or T("Liste"))
     groupCheck:SetChecked(s.chatGroup and true or false)
     sayCheck:SetChecked(s.chatChannel == "SAY")
     targetCheck:SetChecked(s.useTarget ~= false)
@@ -699,22 +728,22 @@ function RefreshEditor()
     if s.emote then parts[#parts + 1] = "/" .. s.emote:lower() end
     local text
     if SEW.db.enableVoiceLines and s.voiceCategory then
-        text = "Zufallsspruch (" .. VoiceLabel(s.voiceCategory) .. ")"
+        text = T("Zufallsspruch (%s)"):format(VoiceLabel(s.voiceCategory))
     elseif s.chat then
         text = "„" .. s.chat .. "“"
     end
     if text then
         local where = {}
-        if s.chatGroup then where[#where + 1] = "Gruppe" end
-        if s.chatChannel == "SAY" then where[#where + 1] = "/sagen" end
+        if s.chatGroup then where[#where + 1] = T("Gruppe") end
+        if s.chatChannel == "SAY" then where[#where + 1] = T("/sagen") end
         if #where == 0 then
-            text = text .. " |cffff5555(kein Kanal gewählt)|r"
+            text = text .. " |cffff5555" .. T("(kein Kanal gewählt)") .. "|r"
         else
             text = text .. " -> " .. table.concat(where, " / ")
         end
         parts[#parts + 1] = text
     end
-    previewText:SetText("Beim Klick: " .. ((#parts > 0) and table.concat(parts, "  +  ") or "|cff999999nichts|r"))
+    previewText:SetText(T("Beim Klick: %s"):format((#parts > 0) and table.concat(parts, "  +  ") or ("|cff999999" .. T("nichts") .. "|r")))
 end
 
 local function GetFilteredIcons()
@@ -723,6 +752,7 @@ local function GetFilteredIcons()
         local catOk = (currentCat == "Alle") or (item.cat == currentCat)
         local txtOk = needle == ""
             or (item.label and item.label:lower():find(needle, 1, true))
+            or (item.label and T(item.label):lower():find(needle, 1, true))
             or (item.path and item.path:lower():find(needle, 1, true))
         if catOk and txtOk then list[#list + 1] = item end
     end
@@ -750,7 +780,7 @@ function RefreshGrid()
             b:Hide()
         end
     end
-    pageLabel:SetText("Seite " .. gridPage .. "/" .. pages .. "  (" .. #list .. " Symbole)")
+    pageLabel:SetText(T("Seite %d/%d  (%d Symbole)"):format(gridPage, pages, #list))
     prevPageBtn:SetEnabled(gridPage > 1)
     nextPageBtn:SetEnabled(gridPage < pages)
 end
@@ -769,7 +799,10 @@ cfg:SetScript("OnHide", function()
     UpdateWheel()
 end)
 
+end -- Build
+
 function SEW:ToggleConfig()
+    if not built then Build(); built = true end
     if cfg:IsShown() then
         cfg:Hide()
     else

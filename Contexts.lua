@@ -274,6 +274,65 @@ SEW.ContextOrder = {
     "WORLD",
 }
 
+-- ---------------------------------------------------------------------
+-- Sprache: Die Tabelle oben ist die deutsche Quelle. SEW.DefaultProfiles
+-- wird daraus in der aktiven Sprache erzeugt.
+-- ---------------------------------------------------------------------
+SEW.DefaultProfilesSource = SEW.DefaultProfiles
+
+local function LocalizeDefaults(lang)
+    local out = {}
+    for k, def in pairs(SEW.DefaultProfilesSource) do
+        local p = { label = SEW.T(def.label, lang), slots = {} }
+        for i, sl in ipairs(def.slots) do
+            local c = {}
+            for f, v in pairs(sl) do c[f] = v end
+            c.title = SEW.T(sl.title, lang)
+            c.chat = SEW.T(sl.chat, lang)
+            p.slots[i] = c
+        end
+        out[k] = p
+    end
+    return out
+end
+
+SEW.DefaultProfiles = LocalizeDefaults(SEW.lang)
+
+-- Anzeigename eines Kontexts in der aktiven Sprache
+function SEW.Contexts:Label(key)
+    local src = SEW.DefaultProfilesSource[key]
+    return src and SEW.T(src.label) or key
+end
+
+-- Nach dem Laden: Standards in der aktiven Sprache bauen und gespeicherte,
+-- unveränderte Standard-Texte in die aktive Sprache umstellen.
+function SEW.Contexts:ApplyLanguage()
+    SEW.DefaultProfiles = LocalizeDefaults(SEW.lang)
+    if not (SEW.db and SEW.db.profiles) then return end
+    local langs = { "de", "en" }
+    for k, src in pairs(SEW.DefaultProfilesSource) do
+        local prof = SEW.db.profiles[k]
+        if prof and type(prof.slots) == "table" then
+            prof.label = SEW.T(src.label)
+            for i = 1, 8 do
+                local s = prof.slots[i]
+                if s then
+                    for _, d in ipairs(src.slots) do
+                        for _, l in ipairs(langs) do
+                            if s.title and s.title == SEW.T(d.title, l) then
+                                s.title = SEW.T(d.title)
+                            end
+                            if s.chat and d.chat and s.chat == SEW.T(d.chat, l) then
+                                s.chat = SEW.T(d.chat)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
 local function IsFishingRodEquipped()
     local mainHand = GetInventoryItemLink("player", 16)
     if not mainHand then return false end

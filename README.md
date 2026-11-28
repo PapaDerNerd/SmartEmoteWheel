@@ -32,6 +32,7 @@ Ein Tastendruck öffnet ein Rad mit 8 Slots. Welche Emotes und Sprüche darauf l
   - Änderungen gelten sofort
 - **Tastenbelegung** direkt in den Optionen oder über *ESC → Tastaturbelegung*
 - **Chat-Cooldown** gegen versehentliches Spammen
+- **Deutsch und Englisch:** automatisch nach Spiel-Client, umschaltbar in den Optionen oder mit `/sew lang de|en|auto`
 
 ## Installation
 
@@ -70,6 +71,7 @@ Interface\AddOns\SmartEmoteWheel\Icons\sew_attack.tga
 | `/sew ctx <KONTEXT>` | Kontext fixieren, z. B. `/sew ctx CITY_RP` |
 | `/sew voice` | Völker-Sprüche an/aus |
 | `/sew testvoice <KAT>` | Spruch testen (nur lokal), z. B. `/sew testvoice JOKE` |
+| `/sew lang de\|en\|auto` | Sprache festlegen (danach `/reload`) |
 | `/sew help` | Hilfe |
 
 Kontext-Schlüssel: `TRADE`, `DEAD`, `PVP`, `DUNGEON`, `COMBAT`, `GROUP_OUTDOOR`, `MOUNTED`, `FISHING_CRAFT`, `CITY_RP`, `WORLD`
@@ -103,7 +105,9 @@ Gespeichert in `WTF\Account\<ACCOUNT>\SavedVariables\SmartEmoteWheel.lua` (`Smar
 
 ## Entwicklung
 
-- `Voices.lua` – Völker-/Geschlechts-Sprüche
+- `Locale.lua` – Übersetzungen (Deutsch → Englisch)
+- `Voices.lua` – Völker-/Geschlechts-Sprüche (Deutsch)
+- `VoicesEN.lua` – Völker-Sprüche (Englisch)
 - `Contexts.lua` – Icon-Liste, Standard-Profile, Kontext-Erkennung
 - `Core.lua` – Laden, Chat-Versand, Emotes, Slash-Befehle
 - `WheelUI.lua` – das Rad, Tastenbelegung
@@ -119,7 +123,7 @@ Lua-Dateien bitte als **UTF-8** speichern, sonst werden Umlaute im Spiel falsch 
 
 **Context-aware emote and voice-line wheel for WoW: Forever** (interface 16001).
 
-Press a key to open an 8-slot radial menu. The slots change with what you're doing: trading, dead, PvP, dungeon, combat, group, mounted, crafting/fishing, city RP, or out in the world. Optional voice lines are picked to match your character's race and gender. (The in-game text is German.)
+Press a key to open an 8-slot radial menu. The slots change with what you're doing: trading, dead, PvP, dungeon, combat, group, mounted, crafting/fishing, city RP, or out in the world. Optional voice lines are picked to match your character's race and gender. The addon is available in **English and German**: it follows your game client automatically, or you can switch it in the options or with `/sew lang en|de|auto`.
 
 **Install:** download the latest release ZIP and extract the `SmartEmoteWheel` folder into `…\_forever_\Interface\AddOns\`.
 
