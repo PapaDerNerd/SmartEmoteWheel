@@ -30,6 +30,16 @@ SEW.IconPresets = {
     { cat = "Eigene", label = "Eigen: Bereit", path = A.."sew_ready" },
     { cat = "Eigene", label = "Eigen: Entschuldigung", path = A.."sew_sorry" },
     { cat = "Eigene", label = "Eigen: Provozieren", path = A.."sew_taunt" },
+    { cat = "Eigene", label = "Eigen: Jubel", path = A.."sew_cheer" },
+    { cat = "Eigene", label = "Eigen: Zeigen", path = A.."sew_point" },
+    { cat = "Eigene", label = "Horde: Wappen", path = A.."sew_horde_emblem" },
+    { cat = "Eigene", label = "Horde: Orgrimmar", path = A.."sew_orgrimmar" },
+    { cat = "Eigene", label = "Horde: Schamanen-Totem", path = A.."sew_shaman_totem" },
+    { cat = "Eigene", label = "Horde: Tauren-Totem", path = A.."sew_tauren_totem" },
+    { cat = "Eigene", label = "Allianz: Wappen", path = A.."sew_alliance_emblem" },
+    { cat = "Eigene", label = "Allianz: Zwerge", path = A.."sew_alliance_dwarf" },
+    { cat = "Eigene", label = "Allianz: Gnome", path = A.."sew_alliance_gnome" },
+    { cat = "Eigene", label = "Allianz: Nachtelfen", path = A.."sew_alliance_nightelf" },
 
     -- Handel & Finanzen
     { cat = "Handel", label = "Münze Gold", path = I.."INV_Misc_Coin_02" },
@@ -137,7 +147,7 @@ SEW.DefaultProfiles = {
             Mk("Deal","CHEER",A.."sew_trade",nil,"Passt für mich – Deal!"),
             Mk("Nein","NO",A.."sew_no"),
             Mk("Tschüss","BYE","INV_Misc_Note_01","bye","Tschüss!"),
-            Mk("Zeigen","POINT","Ability_Hunter_SniperShot"),
+            Mk("Zeigen","POINT",A.."sew_point"),
             Mk("Nicken","NOD","Spell_Holy_MindVision"),
             Mk("Lachen","LAUGH","Ability_Druid_DemoralizingRoar"),
         },
@@ -149,7 +159,7 @@ SEW.DefaultProfiles = {
             Mk("Warten","WAIT",A.."sew_wait",nil,"Laufe rein / warte auf Rez.",true),
             Mk("Sorry","APOLOGIZE",A.."sew_sorry",nil,"Sorry, mein Fehler!",true),
             Mk("Danke","THANK","Spell_Holy_PrayerOfHealing"),
-            Mk("Zeigen","POINT","Ability_Hunter_SniperShot"),
+            Mk("Zeigen","POINT",A.."sew_point"),
             Mk("Nicken","NOD","Spell_Holy_MindVision"),
             Mk("Lachen","LAUGH",A.."SEW_Witz","joke","Tja, Bodenprobe genommen!"),
             Mk("Tschüss","BYE",A.."sew_dead","bye","Bis gleich am Geistheiler!"),
@@ -163,7 +173,7 @@ SEW.DefaultProfiles = {
             Mk("Gegner!","INCOMING",A.."sew_incoming",nil,"Incoming!",true),
             Mk("Folgen","FOLLOW",A.."sew_follow"),
             Mk("Warten","WAIT",A.."sew_wait"),
-            Mk("Jubel","CHEER","Spell_Holy_PrayerOfHealing","cheer","Stark gemacht!"),
+            Mk("Jubel","CHEER",A.."sew_cheer","cheer","Stark gemacht!"),
             Mk("Provozieren","TAUNT",A.."sew_taunt"),
             Mk("Kriegsruf","ROAR",A.."SEW_Kriegsruf","warCry","Für die Horde!"),
         },
@@ -190,7 +200,7 @@ SEW.DefaultProfiles = {
             Mk("Angriff!","CHARGE",A.."sew_attack","warCry","Auf ihn!",true),
             Mk("Kriegsruf","ROAR",A.."SEW_Kriegsruf","warCry","Für Ehre und Sieg!"),
             Mk("Warten","WAIT",A.."sew_wait",nil,"Kurz halten!",true),
-            Mk("Jubel","CHEER","INV_Misc_Gift_01","cheer","Sauber erledigt!"),
+            Mk("Jubel","CHEER",A.."sew_cheer","cheer","Sauber erledigt!"),
             Mk("Rückzug","FLEE",A.."sew_flee",nil,"Zurückziehen!",true),
         },
     },
@@ -214,8 +224,8 @@ SEW.DefaultProfiles = {
             Mk("Warten","WAIT",A.."sew_wait",nil,"Kurz warten, bin unterwegs!"),
             Mk("Winken","WAVE","Ability_Rogue_Sprint"),
             Mk("Hallo","HELLO",A.."SEW_Gruss","greet","Grüße im Vorbeireiten!"),
-            Mk("Zeigen","POINT","Ability_Hunter_SniperShot"),
-            Mk("Jubel","CHEER","INV_Misc_Gift_01","cheer","Auf geht's!"),
+            Mk("Zeigen","POINT",A.."sew_point"),
+            Mk("Jubel","CHEER",A.."sew_cheer","cheer","Auf geht's!"),
             Mk("Bereit","READY",A.."sew_ready"),
             Mk("Tschüss","BYE",A.."sew_mount","bye","Gute Reise!"),
         },
@@ -253,13 +263,32 @@ SEW.DefaultProfiles = {
             Mk("Folgen","FOLLOW",A.."sew_follow"),
             Mk("Hilfe","HELPME",A.."sew_help","help",nil,true),
             Mk("Danke","THANK","Spell_Holy_PrayerOfHealing"),
-            Mk("Jubel","CHEER","INV_Misc_Gift_01","cheer","Jubel!"),
-            Mk("Zeigen","POINT","Ability_Hunter_SniperShot"),
+            Mk("Jubel","CHEER",A.."sew_cheer","cheer","Jubel!"),
+            Mk("Zeigen","POINT",A.."sew_point"),
             Mk("Witz","SILLY",A.."SEW_Witz","joke","Haha!"),
             Mk("Kriegsruf","ROAR",A.."SEW_Kriegsruf","warCry","Für die Horde!"),
         },
     },
 }
+
+-- Seite 2 (Slots 9–16): allgemeine RP-Emotes für alle Kontexte
+SEW.SLOTS_PER_PAGE = 8
+SEW.MAX_SLOTS = 16
+local EXTRA_SLOTS = {
+    { "Winken", "WAVE", A.."SEW_Gruss" },
+    { "Verbeugen", "BOW", A.."sew_bow" },
+    { "Tanzen", "DANCE", A.."sew_dance" },
+    { "Lachen", "LAUGH", A.."SEW_Witz" },
+    { "Prost", "DRINK", A.."sew_cheers" },
+    { "Danke", "THANK", A.."sew_trade" },
+    { "Nein", "NO", A.."sew_no" },
+    { "Weinen", "CRY", A.."sew_sorry" },
+}
+for _, prof in pairs(SEW.DefaultProfiles) do
+    for i, e in ipairs(EXTRA_SLOTS) do
+        prof.slots[8 + i] = Mk(e[1], e[2], e[3])
+    end
+end
 
 SEW.ContextOrder = {
     "TRADE",
@@ -300,6 +329,8 @@ SEW.DefaultProfiles = LocalizeDefaults(SEW.lang)
 
 -- Anzeigename eines Kontexts in der aktiven Sprache
 function SEW.Contexts:Label(key)
+    local c = self:FindCustom(key)
+    if c then return c.name end
     local src = SEW.DefaultProfilesSource[key]
     return src and SEW.T(src.label) or key
 end
@@ -308,13 +339,14 @@ end
 -- unveränderte Standard-Texte in die aktive Sprache umstellen.
 function SEW.Contexts:ApplyLanguage()
     SEW.DefaultProfiles = LocalizeDefaults(SEW.lang)
-    if not (SEW.db and SEW.db.profiles) then return end
+    if not SEW.db then return end
+    local P = SEW:Profiles()
     local langs = { "de", "en" }
     for k, src in pairs(SEW.DefaultProfilesSource) do
-        local prof = SEW.db.profiles[k]
+        local prof = P[k]
         if prof and type(prof.slots) == "table" then
             prof.label = SEW.T(src.label)
-            for i = 1, 8 do
+            for i = 1, SEW.MAX_SLOTS do
                 local s = prof.slots[i]
                 if s then
                     for _, d in ipairs(src.slots) do
@@ -340,6 +372,102 @@ local function IsFishingRodEquipped()
     return lower:find("angel", 1, true) ~= nil or lower:find("fishing", 1, true) ~= nil
 end
 
+-- Aktive Profil-Tabelle: Account-weit oder eigenes Charakter-Profil
+function SEW:Profiles()
+    if not SEW.db then return nil end
+    SEW.db.profiles = SEW.db.profiles or {}
+    if SEW.charDB and SEW.charDB.useOwn then
+        SEW.charDB.profiles = SEW.charDB.profiles or {}
+        return SEW.charDB.profiles
+    end
+    return SEW.db.profiles
+end
+
+-- ---------------------------------------------------------------------
+-- Eigene Kontexte (SEW.db.customContexts)
+-- { key = "CUSTOM_1", name = "Auktionshaus", cond = "AUCTION", value = "", enabled = true }
+-- ---------------------------------------------------------------------
+SEW.CustomConditions = { "ZONE", "TARGET", "AUCTION", "BANK", "MAIL", "MERCHANT" }
+SEW.CustomConditionLabels = {
+    ZONE = "Zone / Gebiet enthält",
+    TARGET = "Ziel-Name enthält",
+    AUCTION = "Auktionshaus offen",
+    BANK = "Bank offen",
+    MAIL = "Briefkasten offen",
+    MERCHANT = "Händler offen",
+}
+
+function SEW.Contexts:GetCustom()
+    if not SEW.db then return {} end
+    SEW.db.customContexts = SEW.db.customContexts or {}
+    return SEW.db.customContexts
+end
+
+function SEW.Contexts:FindCustom(key)
+    for i, c in ipairs(self:GetCustom()) do
+        if c.key == key then return c, i end
+    end
+end
+
+function SEW.Contexts:IsCustom(key)
+    return self:FindCustom(key) ~= nil
+end
+
+function SEW.Contexts:GetOrder()
+    local order = {}
+    for _, k in ipairs(SEW.ContextOrder) do order[#order + 1] = k end
+    for _, c in ipairs(self:GetCustom()) do order[#order + 1] = c.key end
+    return order
+end
+
+-- Standardwerte eines Kontexts (eigene Kontexte starten wie "Welt")
+function SEW.Contexts:GetDefault(key)
+    return SEW.DefaultProfiles[key] or SEW.DefaultProfiles.WORLD
+end
+
+function SEW.Contexts:AddCustom(name)
+    local list = self:GetCustom()
+    local n = 1
+    while self:FindCustom("CUSTOM_" .. n) do n = n + 1 end
+    local c = { key = "CUSTOM_" .. n, name = name or ("#" .. n), cond = "ZONE", value = "", enabled = true }
+    list[#list + 1] = c
+    self:EnsureSavedProfiles()
+    return c
+end
+
+function SEW.Contexts:RemoveCustom(key)
+    local c, i = self:FindCustom(key)
+    if not c then return end
+    table.remove(self:GetCustom(), i)
+    local P = SEW:Profiles()
+    if P then P[key] = nil end
+    if SEW.db.manualContext == key then SEW.db.manualContext = "AUTO" end
+end
+
+local function Contains(hay, needle)
+    if not hay or not needle or needle == "" then return false end
+    return hay:lower():find(needle:lower(), 1, true) ~= nil
+end
+
+function SEW.Contexts:MatchCustom(c)
+    if not c.enabled then return false end
+    if c.cond == "ZONE" then
+        return Contains(GetRealZoneText and GetRealZoneText(), c.value) or Contains(GetSubZoneText and GetSubZoneText(), c.value)
+            or Contains(GetZoneText and GetZoneText(), c.value)
+    elseif c.cond == "TARGET" then
+        return UnitExists("target") and Contains(UnitName("target"), c.value)
+    elseif c.cond == "AUCTION" then
+        return self.auctionOpen
+    elseif c.cond == "BANK" then
+        return self.bankOpen
+    elseif c.cond == "MAIL" then
+        return self.mailOpen
+    elseif c.cond == "MERCHANT" then
+        return self.merchantOpen
+    end
+    return false
+end
+
 local function CopySlot(src)
     if type(src) ~= "table" then return nil end
     local c = {}
@@ -357,38 +485,48 @@ local BROKEN_ICONS = {
 
 function SEW.Contexts:EnsureSavedProfiles()
     if not SEW.db then return end
-    SEW.db.profiles = SEW.db.profiles or {}
-    for _, prof in pairs(SEW.db.profiles) do
+    local P = SEW:Profiles()
+    for _, prof in pairs(P) do
         if type(prof.slots) == "table" then
-            for i = 1, 8 do
+            for i = 1, SEW.MAX_SLOTS do
                 local sl = prof.slots[i]
                 if sl and sl.icon and BROKEN_ICONS[sl.icon] then sl.icon = BROKEN_ICONS[sl.icon] end
             end
         end
     end
     for k, def in pairs(SEW.DefaultProfiles) do
-        if not SEW.db.profiles[k] or type(SEW.db.profiles[k].slots) ~= "table" then
+        if not P[k] or type(P[k].slots) ~= "table" then
             local c = { label = def.label, slots = {} }
-            for i = 1, 8 do c.slots[i] = CopySlot(def.slots[i]) end
-            SEW.db.profiles[k] = c
+            for i = 1, SEW.MAX_SLOTS do c.slots[i] = CopySlot(def.slots[i]) end
+            P[k] = c
         else
-            SEW.db.profiles[k].label = SEW.db.profiles[k].label or def.label
-            for i = 1, 8 do
-                local s = SEW.db.profiles[k].slots[i]
+            P[k].label = P[k].label or def.label
+            for i = 1, SEW.MAX_SLOTS do
+                local s = P[k].slots[i]
                 if not s or not s.icon or s.icon == "" or s.icon:find("INV_Misc_Head_Goblin_01", 1, true) then
-                    SEW.db.profiles[k].slots[i] = CopySlot(def.slots[i])
+                    P[k].slots[i] = CopySlot(def.slots[i])
                 end
             end
+        end
+    end
+
+    -- Eigene Kontexte: starten mit den Slots von "Welt"
+    for _, cc in ipairs(self:GetCustom()) do
+        if not P[cc.key] or type(P[cc.key].slots) ~= "table" then
+            local def = SEW.DefaultProfiles.WORLD
+            local c = { label = cc.name, slots = {} }
+            for i = 1, SEW.MAX_SLOTS do c.slots[i] = CopySlot(def.slots[i]) end
+            P[cc.key] = c
         end
     end
 
     -- Einmalige Migration (v0.7.0): unveränderte Standard-Slots bekommen die eigenen Icons.
     -- Frühere Standard-Icons, die inzwischen ersetzt wurden, gelten ebenfalls als "unverändert".
     local superseded = { [A.."SEW_Heilung"] = "HELPME", [A.."sew_mount"] = "READY" }
-    if (SEW.db.schema or 0) < 7 then
+    if (SEW.db.schema or 0) < 8 then
         for k, def in pairs(SEW.DefaultProfiles) do
-            local prof = SEW.db.profiles[k]
-            for i = 1, 8 do
+            local prof = P[k]
+            for i = 1, SEW.MAX_SLOTS do
                 local s, d = prof.slots[i], def.slots[i]
                 if s and d and d.icon:find(A, 1, true) and s.title == d.title and s.emote == d.emote
                     and s.icon ~= d.icon
@@ -397,13 +535,14 @@ function SEW.Contexts:EnsureSavedProfiles()
                 end
             end
         end
-        SEW.db.schema = 7
+        SEW.db.schema = 8
     end
 end
 
 function SEW.Contexts:ResetProfile(k)
-    if SEW.db and SEW.db.profiles and SEW.DefaultProfiles[k] then
-        SEW.db.profiles[k] = nil
+    local P = SEW:Profiles()
+    if P and (SEW.DefaultProfiles[k] or self:IsCustom(k)) then
+        P[k] = nil
         self:EnsureSavedProfiles()
     end
 end
@@ -427,6 +566,12 @@ function SEW.Contexts:Detect()
 
     if UnitAffectingCombat and UnitAffectingCombat("player") then
         return "COMBAT"
+    end
+
+    for _, c in ipairs(self:GetCustom()) do
+        if self:MatchCustom(c) then
+            return c.key
+        end
     end
 
     if IsInGroup and IsInGroup() then
@@ -453,6 +598,7 @@ function SEW.Contexts:GetProfile(k)
     if SEW.db and SEW.db.manualContext and SEW.db.manualContext ~= "AUTO" then
         k = SEW.db.manualContext
     end
-    local pool = (SEW.db and SEW.db.profiles) or SEW.DefaultProfiles
+    local pool = SEW:Profiles() or SEW.DefaultProfiles
+    if not pool[k] then k = "WORLD" end
     return pool[k] or pool.WORLD, k
 end

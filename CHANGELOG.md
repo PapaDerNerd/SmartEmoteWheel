@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.0.0
+- **Halten & Loslassen** (optional): Taste halten, auf Slot zeigen, loslassen = auslösen
+- **Zahlentasten 1–8** lösen Slots bei offenem Rad aus (außerhalb des Kampfes)
+- **Zweite Seite:** 16 Slots pro Kontext, Wechsel per Mausrad am Rad; Seite 2 startet mit Winken, Verbeugen, Tanzen, Lachen, Prost, Danke, Nein, Weinen
+- **Mehrere Sprüche pro Slot:** Varianten mit `##` trennen, es wird zufällig gewählt
+- **Platzhalter:** `%t` Ziel, `%n` Name, `%z` Zone, `%s` Gebiet, `%c` Klasse, `%r` Volk, `%l` Stufe, `%g` Gilde
+- **Klassen-Sprüche** (DE/EN) für alle 9 Klassen, mischen sich unter die Völker-Sprüche
+- **Eigene Kontexte:** z. B. Zone, Ziel-Name, Auktionshaus, Bank, Briefkasten, Händler
+- **Charakter-Profile:** optional eigene Slots pro Charakter
+- **Automatische Reaktionen** (standardmäßig aus): Stufenaufstieg, Gruppe beigetreten, Handel, Wiederbelebung, Duell
+- **Makro-Slots:** Slash-Befehle pro Slot
+- **Profile teilen:** Kontext oder alles als Code exportieren/importieren
+- Optionen-Fenster mit Reitern: Slots, Eigene Kontexte, Automatik, Teilen, Allgemein
+
+## 0.9.1
+- 10 neue eigene Icons: Jubel, Zeigen, Horde-Wappen, Orgrimmar, Schamanen-Totem, Tauren-Totem, Allianz-Wappen sowie Zwerge, Gnome und Nachtelfen
+- Standard-Slots „Jubel“ und „Zeigen“ nutzen die neuen Icons (unveränderte Slots werden automatisch umgestellt)
+- 10 new custom icons (cheer, point, Horde/Alliance emblems, Orgrimmar, totems, Dwarves, Gnomes, Night Elves)
+
 ## 0.9.0
 - **Englische Übersetzung / English translation:** Oberfläche, Rad, Optionen-Fenster, Kontexte, Standard-Slots, Symbol-Namen, Befehle und Tastenbelegung
 - **Englische Völker-Sprüche** für alle 8 Völker und alle 8 Kategorien

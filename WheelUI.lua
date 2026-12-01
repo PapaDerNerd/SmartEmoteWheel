@@ -1,6 +1,8 @@
 local _, SEW = ...
 local WHEEL_RADIUS, DEADZONE, NUM_SLOTS = 95, 26, 8
 local FALLBACK_ICON = "Interface\\Icons\\INV_Misc_Note_01"
+local currentPage = 1
+
 local f = CreateFrame("Frame", "SmartEmoteWheelFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
 f:SetSize(300, 300); f:SetFrameStrata("DIALOG"); f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton"); f:Hide()
 f:SetScript("OnDragStart", f.StartMoving)
@@ -12,6 +14,7 @@ f:SetScript("OnDragStop", function(self)
         SEW.db.pinPosition = true
     end
 end)
+
 -- Optionen-Button: oben am Rad, mit Zahnrad-Symbol und Tooltip
 local optBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
 optBtn:SetSize(96, 22); optBtn:SetPoint("TOP", 0, -2); optBtn:SetText("    " .. SEW.T("Optionen"))
@@ -23,28 +26,37 @@ optBtn:SetScript("OnEnter", function(self)
     GameTooltip:AddLine(SEW.T("Slots, Symbole, Emotes und Sprüche pro Kontext anpassen."), 0.9, 0.9, 0.9, true); GameTooltip:Show()
 end)
 optBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
 -- Dezenter runder Hintergrund hinter dem Rad
 local ring = f:CreateTexture(nil, "BACKGROUND"); ring:SetSize(250, 250); ring:SetPoint("CENTER", 0, 0)
 ring:SetTexture("Interface\\Minimap\\UI-Minimap-Background"); ring:SetVertexColor(0, 0, 0, 0.55)
 local centerLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"); centerLabel:SetPoint("CENTER", 0, 14); centerLabel:SetText("SmartWheel")
 local contextLabel = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); contextLabel:SetPoint("CENTER", 0, -4)
 local previewLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); previewLabel:SetPoint("CENTER", 0, -22); previewLabel:SetWidth(135); previewLabel:SetWordWrap(true); previewLabel:SetTextColor(0.75, 0.95, 0.85)
-local dragHint = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); dragHint:SetPoint("BOTTOM", 0, 8); dragHint:SetText(SEW.T("Ziehen zum Verschieben | /sew config"))
+local pageLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); pageLabel:SetPoint("CENTER", 0, -48)
+local dragHint = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); dragHint:SetPoint("BOTTOM", 0, 8)
+
 local slotButtons, activeSlots, cachedPreviewText = {}, {}, {}
+
+local function SlotIndex(i) return (currentPage - 1) * NUM_SLOTS + i end
+
+local function FireSlot(i)
+    local idx = SlotIndex(i)
+    local s = activeSlots[idx]
+    if s then SEW:ExecuteSlot(s, cachedPreviewText[idx]) end
+    SEW:HideWheel()
+end
+
 for i = 1, NUM_SLOTS do
     local a = (i - 1) * (2 * math.pi / NUM_SLOTS) - (math.pi / 2)
     local b = CreateFrame("Button", nil, f); b:SetSize(44, 44); b:SetPoint("CENTER", math.cos(a) * WHEEL_RADIUS, math.sin(a) * WHEEL_RADIUS)
     b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetAllPoints(); b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     b.highlight = b:CreateTexture(nil, "OVERLAY"); b.highlight:SetAllPoints(); b.highlight:SetTexture("Interface\\Buttons\\CheckButtonHilight"); b.highlight:SetBlendMode("ADD"); b.highlight:Hide()
-    b:SetScript("OnClick", function()
-        if b.slotData then
-            local ex = cachedPreviewText[i] and setmetatable({ chat = cachedPreviewText[i], voiceCategory = nil }, { __index = b.slotData }) or b.slotData
-            SEW:ExecuteSlot(ex)
-        end
-        SEW:HideWheel()
-    end)
+    b.num = b:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall"); b.num:SetPoint("TOPLEFT", 2, -2); b.num:SetText(i)
+    b:SetScript("OnClick", function() FireSlot(i) end)
     slotButtons[i] = b
 end
+
 local function GetHoveredSlotIndex()
     local s = UIParent:GetEffectiveScale(); local cx, cy = f:GetCenter()
     if not cx or not cy then return nil end
@@ -56,6 +68,11 @@ local function GetHoveredSlotIndex()
     local sec = (2 * math.pi) / NUM_SLOTS
     return math.floor((ang + sec / 2) / sec) % NUM_SLOTS + 1
 end
+
+local function NumPages()
+    return (SEW.db and SEW.db.secondPage) and 2 or 1
+end
+
 function SEW:ApplyWheelPosition()
     f:ClearAllPoints()
     if SEW.db and SEW.db.pinPosition and SEW.db.wheelPos then
@@ -65,34 +82,106 @@ function SEW:ApplyWheelPosition()
     f:SetPoint("CENTER", UIParent, "BOTTOMLEFT", mx / s, my / s)
 end
 function SEW:ResetWheelPosition() f:ClearAllPoints(); f:SetPoint("CENTER", UIParent, "CENTER", 0, 0) end
+
 function SEW:RefreshWheel()
     local prof, key = SEW.Contexts:GetProfile(SEW.Contexts:Detect())
     activeSlots = prof.slots; wipe(cachedPreviewText)
+    if currentPage > NumPages() then currentPage = 1 end
     contextLabel:SetText(SEW.Contexts:Label(key) .. ((SEW.db and SEW.db.manualContext ~= "AUTO") and " [Fix]" or " [Auto]") .. ((SEW.db and SEW.db.pinPosition) and " [Pin]" or ""))
     previewLabel:SetText("")
+    if NumPages() > 1 then
+        pageLabel:SetText(SEW.T("Seite %d/%d (Mausrad)"):format(currentPage, NumPages()))
+    else
+        pageLabel:SetText("")
+    end
     for i = 1, NUM_SLOTS do
-        local s = activeSlots[i] or {}; local b = slotButtons[i]; b.slotData = s
-        b.icon:SetTexture(s.icon or FALLBACK_ICON); cachedPreviewText[i] = SEW:ResolveChatText(s); b:Show()
+        local idx = SlotIndex(i)
+        local s = activeSlots[idx] or {}
+        local b = slotButtons[i]
+        b.icon:SetTexture(s.icon or FALLBACK_ICON)
+        cachedPreviewText[idx] = SEW:ResolveChatText(s)
+        b.num:SetShown(SEW.db and SEW.db.numberKeys and true or false)
+        b:Show()
     end
 end
+
+-- Zahlentasten 1–8 (nur außerhalb des Kampfes, damit Aktionsleisten im Kampf nicht blockiert werden)
+local function SetKeyCapture(on)
+    if on and SEW.db and SEW.db.numberKeys and not (InCombatLockdown and InCombatLockdown()) then
+        f:EnableKeyboard(true)
+        if f.SetPropagateKeyboardInput then pcall(f.SetPropagateKeyboardInput, f, true) end
+    else
+        f:EnableKeyboard(false)
+    end
+end
+
+f:SetScript("OnKeyDown", function(self, key)
+    local n = tonumber(key)
+    local handled = false
+    if n and n >= 1 and n <= NUM_SLOTS then
+        handled = true
+        FireSlot(n)
+    elseif key == "ESCAPE" then
+        handled = true
+        SEW:HideWheel()
+    end
+    if self.SetPropagateKeyboardInput then pcall(self.SetPropagateKeyboardInput, self, not handled) end
+end)
+
+f:EnableMouseWheel(true)
+f:SetScript("OnMouseWheel", function(_, delta)
+    if NumPages() < 2 then return end
+    currentPage = currentPage - delta
+    if currentPage < 1 then currentPage = NumPages() end
+    if currentPage > NumPages() then currentPage = 1 end
+    SEW:RefreshWheel()
+end)
+
 function SEW:ShowWheel()
-    optBtn:SetText("    " .. SEW.T("Optionen")); dragHint:SetText(SEW.T("Ziehen zum Verschieben | /sew config"))
-    SEW:ApplyWheelPosition(); SEW:RefreshWheel(); f:Show() end
-function SEW:HideWheel() f:Hide(); previewLabel:SetText(""); for i = 1, NUM_SLOTS do slotButtons[i].highlight:Hide() end end
+    optBtn:SetText("    " .. SEW.T("Optionen"))
+    dragHint:SetText(SEW.T("Ziehen zum Verschieben | /sew config"))
+    currentPage = 1
+    SEW:ApplyWheelPosition(); SEW:RefreshWheel(); f:Show()
+    SetKeyCapture(true)
+end
+function SEW:HideWheel()
+    SetKeyCapture(false)
+    f:Hide(); previewLabel:SetText("")
+    for i = 1, NUM_SLOTS do slotButtons[i].highlight:Hide() end
+end
 function SEW:ToggleWheel() if f:IsShown() then SEW:HideWheel() else SEW:ShowWheel() end end
+function SEW:IsWheelShown() return f:IsShown() end
+
+local hovered = nil
 f:SetScript("OnUpdate", function()
     local h = (not optBtn:IsMouseOver()) and GetHoveredSlotIndex() or nil
+    hovered = h
     for i = 1, NUM_SLOTS do
-        if i == h and activeSlots[i] then
-            slotButtons[i].highlight:Show(); centerLabel:SetText(activeSlots[i].title or SEW.T("Slot")); previewLabel:SetText(cachedPreviewText[i] or "")
+        local s = activeSlots[SlotIndex(i)]
+        if i == h and s then
+            slotButtons[i].highlight:Show(); centerLabel:SetText(s.title or SEW.T("Slot")); previewLabel:SetText(cachedPreviewText[SlotIndex(i)] or "")
         else slotButtons[i].highlight:Hide() end
     end
     if not h then centerLabel:SetText("SmartWheel"); previewLabel:SetText("") end
 end)
--- Taste: nur öffnen/schließen. Ausgelöst wird ausschließlich per Mausklick auf einen Slot.
-function SmartEmoteWheel_OnKeyDown()
+
+-- Taste: Standard = öffnen/schließen; mit "Halten & Loslassen" öffnet Drücken das Rad,
+-- Loslassen löst den markierten Slot aus (ohne Markierung: schließen).
+function SmartEmoteWheel_OnKeyDown(keystate)
+    if SEW.db and SEW.db.holdMode then
+        if keystate == "up" then
+            if f:IsShown() then
+                if hovered then FireSlot(hovered) else SEW:HideWheel() end
+            end
+        else
+            if not f:IsShown() then SEW:ShowWheel() end
+        end
+        return
+    end
+    if keystate == "up" then return end
     SEW:ToggleWheel()
 end
+
 -- ESC schließt das Rad ebenfalls (ohne Auslösen)
 tinsert(UISpecialFrames, "SmartEmoteWheelFrame")
 BINDING_HEADER_SMARTEMOTEWHEEL = "SmartEmoteWheel"
@@ -102,13 +191,17 @@ BINDING_NAME_SMARTEMOTEWHEEL_TOGGLE = SEW.T("Rad öffnen / schließen")
 local toggleBtn = CreateFrame("Button", "SmartEmoteWheelToggleButton", UIParent)
 toggleBtn:Hide()
 toggleBtn:RegisterForClicks("AnyDown", "AnyUp")
-local lastToggle = 0
-toggleBtn:SetScript("OnClick", function()
-    -- je nach Client kommt Down und Up an: nur einmal pro Tastendruck auslösen
-    local now = GetTime()
-    if now - lastToggle < 0.2 then return end
-    lastToggle = now
-    SmartEmoteWheel_OnKeyDown()
+local lastDown = 0
+toggleBtn:SetScript("OnClick", function(_, _, down)
+    if down == nil then
+        -- Client ohne Down/Up-Info: wie bisher einmal pro Druck umschalten
+        local now = GetTime()
+        if now - lastDown < 0.2 then return end
+        lastDown = now
+        SmartEmoteWheel_OnKeyDown("down")
+        return
+    end
+    SmartEmoteWheel_OnKeyDown(down and "down" or "up")
 end)
 
 -- Tastenbelegung: bevorzugt der Eintrag aus Bindings.xml, sonst Klick-Bindung
@@ -122,7 +215,6 @@ function SEW:SetWheelKey(key)
         print("|cff33ff99SmartEmoteWheel|r: " .. SEW.T("Im Kampf kann keine Taste belegt werden."))
         return false
     end
-    -- alte Belegungen des Rads entfernen
     for _, cmd in ipairs({ BIND_CMD, BIND_CLICK }) do
         local k1, k2 = GetBindingKey(cmd)
         if k1 then SetBinding(k1) end

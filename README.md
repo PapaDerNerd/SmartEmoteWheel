@@ -34,6 +34,13 @@ Ein Tastendruck öffnet ein Rad mit 8 Slots. Welche Emotes und Sprüche darauf l
   - Änderungen gelten sofort
 - **Tastenbelegung** direkt in den Optionen oder über *ESC → Tastaturbelegung*
 - **Chat-Cooldown** gegen versehentliches Spammen
+- **Halten & Loslassen** oder Klick, dazu **Zahlentasten 1–8**
+- **16 Slots pro Kontext** auf zwei Seiten (Mausrad am Rad)
+- **Mehrere Sprüche pro Slot** (mit `##` trennen) und **Platzhalter** wie `%t` (Ziel) oder `%z` (Zone)
+- **Klassen-Sprüche** für alle 9 Klassen
+- **Eigene Kontexte** (Zone, Ziel, Auktionshaus, Bank, Briefkasten, Händler)
+- **Charakter-Profile**, **automatische Reaktionen** (Stufenaufstieg, Handel, Rez, Duell …), **Makro-Slots**
+- **Profile teilen** per Export-/Import-Code
 - **Deutsch und Englisch:** automatisch nach Spiel-Client, umschaltbar in den Optionen oder mit `/sew lang de|en|auto`
 
 ## Installation
@@ -78,9 +85,14 @@ Interface\AddOns\SmartEmoteWheel\Icons\sew_attack.tga
 | `/sew voice` | Völker-Sprüche an/aus |
 | `/sew testvoice <KAT>` | Spruch testen (nur lokal), z. B. `/sew testvoice JOKE` |
 | `/sew lang de\|en\|auto` | Sprache festlegen (danach `/reload`) |
+| `/sew hold` | Halten & Loslassen an/aus |
 | `/sew help` | Hilfe |
 
 Kontext-Schlüssel: `TRADE`, `DEAD`, `PVP`, `DUNGEON`, `COMBAT`, `GROUP_OUTDOOR`, `MOUNTED`, `FISHING_CRAFT`, `CITY_RP`, `WORLD`
+
+## Platzhalter
+
+In Chat-Texten und Makros: `%t` Ziel (ohne Ziel: „Freund“), `%n` dein Name, `%z` Zone, `%s` Gebiet, `%c` Klasse, `%r` Volk, `%l` Stufe, `%g` Gilde. Beispiel: `Danke, %t! ## Vielen Dank, %t!`
 
 ## Kontext-Erkennung (Priorität)
 
@@ -88,11 +100,12 @@ Kontext-Schlüssel: `TRADE`, `DEAD`, `PVP`, `DUNGEON`, `COMBAT`, `GROUP_OUTDOOR`
 2. **Tot / Geist**
 3. **PvP / Arena** bzw. **Dungeon / Raid** – in einer Instanz
 4. **Kampf**
-5. **Gruppe (Welt)** – in einer Gruppe
-6. **Reiten / Reise** – beritten
-7. **Berufe / Angeln** – Berufsfenster offen oder Angel ausgerüstet
-8. **Stadt / RP** – in einem Erholungsgebiet (Stadt, Gasthaus)
-9. **Welt** – alles andere
+5. **Eigene Kontexte** – in der Reihenfolge, in der du sie angelegt hast
+6. **Gruppe (Welt)** – in einer Gruppe
+7. **Reiten / Reise** – beritten
+8. **Berufe / Angeln** – Berufsfenster offen oder Angel ausgerüstet
+9. **Stadt / RP** – in einem Erholungsgebiet (Stadt, Gasthaus)
+10. **Welt** – alles andere
 
 ## Eigene Icons
 
@@ -115,7 +128,10 @@ Gespeichert in `WTF\Account\<ACCOUNT>\SavedVariables\SmartEmoteWheel.lua` (`Smar
 - `Voices.lua` – Völker-/Geschlechts-Sprüche (Deutsch)
 - `VoicesEN.lua` – Völker-Sprüche (Englisch)
 - `Contexts.lua` – Icon-Liste, Standard-Profile, Kontext-Erkennung
-- `Core.lua` – Laden, Chat-Versand, Emotes, Slash-Befehle
+- `VoicesClass.lua` – Klassen-Sprüche (DE/EN)
+- `Core.lua` – Laden, Chat-Versand, Platzhalter, Makros, Slash-Befehle
+- `Auto.lua` – automatische Reaktionen
+- `Share.lua` – Export/Import von Profilen
 - `WheelUI.lua` – das Rad, Tastenbelegung
 - `ConfigUI.lua` – Optionen-Fenster
 - `Bindings.xml` – Tastenbelegungs-Eintrag (bewusst **nicht** in der .toc)
@@ -136,6 +152,7 @@ Press a key to open an 8-slot radial menu. The slots change with what you're doi
 **Use:**
 - Bind a key in the options window (`/sew config` → "Key" button) or under *ESC → Key Bindings → AddOns*.
 - The key opens and closes the wheel. Left-click a slot to fire it.
+- Optional: hold & release, number keys 1–8, a second page (16 slots), placeholders like `%t` (target), several lines per slot (`##`), class lines, custom contexts, per-character profiles, automatic reactions, macro slots and profile sharing.
 - `/sew help` lists all commands.
 
 **Custom icons:** 64×64 TGA (32-bit, uncompressed) in `Icons\`, referenced without the file extension.
