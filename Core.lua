@@ -1,6 +1,6 @@
 local _, SEW = ...
 
-SEW.VERSION = "1.0.0"
+SEW.VERSION = "1.1.0"
 SEW.lastChatTime = {}
 
 local eventFrame = CreateFrame("Frame")
@@ -40,6 +40,10 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
         Default(db, "holdMode", false)
         Default(db, "numberKeys", true)
         Default(db, "secondPage", true)
+        Default(db, "padEnabled", true)
+        Default(db, "padStick", "Right")
+        Default(db, "padCenter", true)
+        Default(db, "padReleaseFires", false)
         Default(db, "auto", {})
         Default(db, "customContexts", {})
         SEW.db = db
@@ -209,6 +213,16 @@ SlashCmdList["SMARTEMOTEWHEEL"] = function(msg)
     elseif cmd == "HOLD" then
         SEW.db.holdMode = not SEW.db.holdMode
         Msg(SEW.T("Halten & Loslassen: %s"):format(SEW.db.holdMode and ("|cff00ff00" .. SEW.T("AN") .. "|r") or ("|cffff5555" .. SEW.T("AUS") .. "|r")))
+    elseif cmd == "PAD" or cmd == "CONTROLLER" or cmd == "GAMEPAD" then
+        if rest:upper() == "LEFT" or rest:upper() == "LINKS" then
+            SEW.db.padStick = "Left"; Msg(SEW.T("Controller: linker Stick wählt die Slots."))
+        elseif rest:upper() == "RIGHT" or rest:upper() == "RECHTS" then
+            SEW.db.padStick = "Right"; Msg(SEW.T("Controller: rechter Stick wählt die Slots."))
+        else
+            SEW.db.padEnabled = not SEW.db.padEnabled
+            Msg(SEW.T("Controller-Steuerung: %s"):format(SEW.db.padEnabled and ("|cff00ff00" .. SEW.T("AN") .. "|r") or ("|cffff5555" .. SEW.T("AUS") .. "|r")))
+            if not C_GamePad then Msg(SEW.T("Dieser Client bietet keine Gamepad-Funktionen.")) end
+        end
     elseif cmd == "RESETPOS" then
         SEW.db.wheelPos = nil
         if SEW.ResetWheelPosition then SEW:ResetWheelPosition() end
@@ -232,6 +246,7 @@ SlashCmdList["SMARTEMOTEWHEEL"] = function(msg)
         print(SEW.T("  /sew – Rad öffnen/schließen | /sew config – Optionen"))
         print(SEW.T("  /sew pin | /sew resetpos | /sew auto | /sew ctx <KONTEXT> | /sew voice | /sew testvoice <KAT> | /sew lang de|en|auto"))
         print(SEW.T("  /sew hold – Halten & Loslassen an/aus"))
+        print(SEW.T("  /sew pad – Controller-Steuerung an/aus | /sew pad left|right – Stick wählen"))
         print(SEW.T("  Platzhalter im Text: %t Ziel, %n Name, %z Zone, %s Gebiet, %c Klasse, %r Volk, %l Stufe, %g Gilde"))
         print(SEW.T("  Taste belegen: /sew config -> Knopf 'Taste' unten rechts, oder ESC > Tastaturbelegung > Addons"))
     end

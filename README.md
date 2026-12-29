@@ -24,7 +24,7 @@ Ein Tastendruck öffnet ein Rad mit 8 Slots. Welche Emotes und Sprüche darauf l
 - **Radial-Menü mit 8 Slots**, öffnet am Mauszeiger oder an fester Position
 - **10 Kontexte, automatisch erkannt:** Handel, Tot/Geist, PvP/Arena, Dungeon/Raid, Kampf, Gruppe (Welt), Reiten/Reise, Berufe/Angeln, Stadt/RP, Welt
 - **Völker-Sprüche:** zufällige Zeilen passend zu Volk und Geschlecht (Gruß, Witz, Kriegsruf, Hilfe, Heilung, OOM, Jubel, Abschied)
-- **24 eigene Icons** im RPG-Stil plus über 80 Standard-Icons aus dem Spiel
+- **34 eigene Icons** im RPG-Stil plus über 80 Standard-Icons aus dem Spiel
 - **Optionen-Fenster:**
   - Kontexte als Liste, alle 8 Slots auf einen Blick
   - Slots per Ziehen sortieren
@@ -35,6 +35,7 @@ Ein Tastendruck öffnet ein Rad mit 8 Slots. Welche Emotes und Sprüche darauf l
 - **Tastenbelegung** direkt in den Optionen oder über *ESC → Tastaturbelegung*
 - **Chat-Cooldown** gegen versehentliches Spammen
 - **Halten & Loslassen** oder Klick, dazu **Zahlentasten 1–8**
+- **Controller-Steuerung:** Stick wählt den Slot, A löst aus, B schließt, LB/RB blättern
 - **16 Slots pro Kontext** auf zwei Seiten (Mausrad am Rad)
 - **Mehrere Sprüche pro Slot** (mit `##` trennen) und **Platzhalter** wie `%t` (Ziel) oder `%z` (Zone)
 - **Klassen-Sprüche** für alle 9 Klassen
@@ -71,6 +72,7 @@ Interface\AddOns\SmartEmoteWheel\Icons\sew_attack.tga
 | Rad schließen ohne Auslösen | Taste nochmal, ESC |
 | Optionen | Knopf oben am Rad oder `/sew config` |
 | Taste belegen | Optionen → Knopf „Taste“ unten rechts → gewünschte Taste drücken, oder *ESC → Optionen → Tastaturbelegung → Addons → SmartEmoteWheel* |
+| **Controller** | Pad-Knopf wie oben belegen · Stick zeigt auf Slot · **A** auslösen · **B** schließen · **LB/RB** Seite wechseln (Gamepad muss in *ESC → Optionen → Gamepad* aktiv sein) |
 
 ## Befehle
 
@@ -86,6 +88,7 @@ Interface\AddOns\SmartEmoteWheel\Icons\sew_attack.tga
 | `/sew testvoice <KAT>` | Spruch testen (nur lokal), z. B. `/sew testvoice JOKE` |
 | `/sew lang de\|en\|auto` | Sprache festlegen (danach `/reload`) |
 | `/sew hold` | Halten & Loslassen an/aus |
+| `/sew pad` | Controller-Steuerung an/aus (`/sew pad left` / `right` = Stick wählen) |
 | `/sew help` | Hilfe |
 
 Kontext-Schlüssel: `TRADE`, `DEAD`, `PVP`, `DUNGEON`, `COMBAT`, `GROUP_OUTDOOR`, `MOUNTED`, `FISHING_CRAFT`, `CITY_RP`, `WORLD`
@@ -153,6 +156,7 @@ Press a key to open an 8-slot radial menu. The slots change with what you're doi
 - Bind a key in the options window (`/sew config` → "Key" button) or under *ESC → Key Bindings → AddOns*.
 - The key opens and closes the wheel. Left-click a slot to fire it.
 - Optional: hold & release, number keys 1–8, a second page (16 slots), placeholders like `%t` (target), several lines per slot (`##`), class lines, custom contexts, per-character profiles, automatic reactions, macro slots and profile sharing.
+- **Controller:** bind a pad button the same way, point the stick at a slot, **A** fires, **B** closes, **LB/RB** switch pages (`/sew pad` toggles it).
 - `/sew help` lists all commands.
 
 **Custom icons:** 64×64 TGA (32-bit, uncompressed) in `Icons\`, referenced without the file extension.

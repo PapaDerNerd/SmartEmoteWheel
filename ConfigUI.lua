@@ -846,6 +846,29 @@ GenCheck("numberKeys", T("Zahlentasten 1–8 bei offenem Rad"), T("Löst den Slo
 GenCheck("secondPage", T("Zweite Seite (Slots 9–16, Mausrad am Rad)"), T("Mit dem Mausrad über dem Rad zwischen Seite 1 und 2 wechseln."), -140)
 GenCheck("pinPosition", T("Rad-Position fixieren"), T("An: Rad öffnet an der gespeicherten Stelle. Aus: am Mauszeiger."), -166)
 
+-- Controller (rechte Spalte)
+Label(gp, T("Controller"), 424, -6, "GameFontNormalLarge")
+local function PadCheck(key, text, tip, y)
+    local cb = CheckBox(gp, text, 420, y)
+    cb:SetScript("OnClick", function(self)
+        SEW.db[key] = self:GetChecked() and true or false
+        UpdateWheel()
+    end)
+    if tip then Tooltip(cb, text, tip) end
+    gen[key] = cb
+    return cb
+end
+PadCheck("padEnabled", T("Controller-Steuerung"), T("Bei aktivem Gamepad (Optionen > Gamepad): Stick in eine Richtung = Slot wählen, A = auslösen, B = schließen, LB/RB oder Steuerkreuz links/rechts = Seite wechseln."), -36)
+local stickCheck = CheckBox(gp, T("Rechten Stick verwenden (aus = linker)"), 420, -62)
+stickCheck:SetScript("OnClick", function(self)
+    SEW.db.padStick = self:GetChecked() and "Right" or "Left"
+end)
+Tooltip(stickCheck, T("Rechten Stick verwenden (aus = linker)"), T("Mit welchem Stick die Slots gewählt werden, solange das Rad offen ist."))
+PadCheck("padCenter", T("Rad mittig öffnen (Controller)"), T("Mit Controller öffnet das Rad in der Bildschirmmitte statt am Mauszeiger (außer die Position ist fixiert)."), -88)
+PadCheck("padReleaseFires", T("Stick loslassen = auslösen"), T("Schnell-Modus: Stick in Richtung drücken und loslassen löst den Slot sofort aus, ohne A."), -114)
+local padStatus = gp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+padStatus:SetPoint("TOPLEFT", 424, -146); padStatus:SetWidth(340); padStatus:SetJustifyH("LEFT")
+
 local charCheck = CheckBox(gp, T("Eigenes Profil für diesen Charakter"), 20, -192)
 Tooltip(charCheck, T("Eigenes Profil für diesen Charakter"), T("An: Dieser Charakter hat eigene Slots (beim ersten Einschalten werden die aktuellen kopiert). Aus: gemeinsames Profil aller Charaktere."))
 charCheck:SetScript("OnClick", function(self)
@@ -902,6 +925,14 @@ RefreshGeneral = function()
         fixBtn:SetText(T("Rad fix: %s"):format(SEW.Contexts:Label(selectedContext)))
     end
     langBtn:SetText(T("Sprache: %s"):format(LangName(SEW.db.language or "auto")))
+    stickCheck:SetChecked((SEW.db.padStick or "Right") == "Right")
+    if not C_GamePad then
+        padStatus:SetText("|cffff5555" .. T("Dieser Client bietet keine Gamepad-Funktionen.") .. "|r")
+    elseif GetCVar and GetCVar("GamePadEnable") == "1" then
+        padStatus:SetText("|cff00ff00" .. T("Gamepad ist im Spiel aktiv.") .. "|r " .. T("Taste fürs Rad: unten rechts auf „Taste“ klicken und den Pad-Knopf drücken."))
+    else
+        padStatus:SetText("|cffffd100" .. T("Gamepad ist im Spiel aus (ESC > Optionen > Gamepad).") .. "|r")
+    end
 end
 
 -- =====================================================================
@@ -924,7 +955,20 @@ local function StopCapture()
     capturing = false
     cfg:EnableKeyboard(false)
     cfg:SetScript("OnKeyDown", nil)
+    if cfg.EnableGamePadButton then
+        pcall(cfg.EnableGamePadButton, cfg, false)
+        cfg:SetScript("OnGamePadButtonDown", nil)
+    end
     UpdateKeyButton()
+end
+
+-- Pad-Knöpfe, die das Spiel als Shift/Strg/Alt nutzt, nicht als eigene Taste speichern
+local function IsPadModifier(button)
+    for _, cv in ipairs({ "GamePadEmulateShift", "GamePadEmulateCtrl", "GamePadEmulateAlt" }) do
+        local v = GetCVar and GetCVar(cv)
+        if v and v ~= "" and v ~= "NONE" and v == button then return true end
+    end
+    return false
 end
 
 keyBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
@@ -945,9 +989,22 @@ keyBtn:SetScript("OnClick", function(_, button)
         end
         StopCapture()
     end)
+    if cfg.EnableGamePadButton and C_GamePad then
+        pcall(cfg.EnableGamePadButton, cfg, true)
+        cfg:SetScript("OnGamePadButtonDown", function(_, button)
+            if button == "PAD2" and not (IsShiftKeyDown() or IsControlKeyDown() or IsAltKeyDown()) then StopCapture(); return end
+            if IsPadModifier(button) then return end
+            local combo = (IsAltKeyDown() and "ALT-" or "") .. (IsControlKeyDown() and "CTRL-" or "") .. (IsShiftKeyDown() and "SHIFT-" or "") .. button
+            if SEW:SetWheelKey(combo) then
+                Status("|cff00ff00" .. T("Taste %s gespeichert."):format(combo) .. "|r")
+            end
+            StopCapture()
+        end)
+    end
     UpdateKeyButton()
 end)
 Tooltip(keyBtn, T("Taste für das Rad"), T("Linksklick: neue Taste drücken (auch mit Shift/Strg/Alt). Rechtsklick: Belegung entfernen. Die Taste öffnet/schließt das Rad, Slots per Linksklick auslösen."))
+Tooltip(keyBtn, T("Controller"), T("Mit Gamepad: Knopf oder Kombination (z. B. mit LT/RT als Umschalter) drücken. B ohne Umschalter bricht ab."))
 
 -- =====================================================================
 -- Refresh

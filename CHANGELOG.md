@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+- **Controller-Steuerung** für das Gamepad von WoW: Forever (XInput, Xbox/PlayStation)
+  - Stick in eine Richtung = Slot wählen (8 Richtungen = 8 Slots), **A** = auslösen, **B** = schließen
+  - **LB/RB** oder Steuerkreuz links/rechts = Seite 1/2
+  - Taste fürs Rad direkt per Pad-Knopf belegen (auch Kombis mit LT/RT als Umschalter)
+  - Funktioniert mit „Halten & Loslassen“: Knopf halten, Stick zeigen, loslassen
+  - Optional: rechter oder linker Stick, Rad mittig öffnen, Schnell-Modus „Stick loslassen = auslösen“
+  - Neuer Befehl `/sew pad` (an/aus) bzw. `/sew pad left|right`
+- **Controller support** for the WoW: Forever gamepad: stick selects a slot, A fires, B closes, LB/RB change page, bind the wheel to a pad button
+
 ## 1.0.0
 - **Halten & Loslassen** (optional): Taste halten, auf Slot zeigen, loslassen = auslösen
 - **Zahlentasten 1–8** lösen Slots bei offenem Rad aus (außerhalb des Kampfes)

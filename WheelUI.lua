@@ -2,6 +2,9 @@ local _, SEW = ...
 local WHEEL_RADIUS, DEADZONE, NUM_SLOTS = 95, 26, 8
 local FALLBACK_ICON = "Interface\\Icons\\INV_Misc_Note_01"
 local currentPage = 1
+-- Controller: per Stick gewählter Slot (hat Vorrang vor der Maus, bis die Maus bewegt wird)
+local padSel, lastMouseX, lastMouseY = nil, nil, nil
+local PAD_SELECT, PAD_RELEASE = 0.55, 0.25
 
 local f = CreateFrame("Frame", "SmartEmoteWheelFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
 f:SetSize(300, 300); f:SetFrameStrata("DIALOG"); f:SetMovable(true); f:EnableMouse(true); f:RegisterForDrag("LeftButton"); f:Hide()
@@ -35,6 +38,7 @@ local contextLabel = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"
 local previewLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); previewLabel:SetPoint("CENTER", 0, -22); previewLabel:SetWidth(135); previewLabel:SetWordWrap(true); previewLabel:SetTextColor(0.75, 0.95, 0.85)
 local pageLabel = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); pageLabel:SetPoint("CENTER", 0, -48)
 local dragHint = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); dragHint:SetPoint("BOTTOM", 0, 8)
+local padHint = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); padHint:SetPoint("BOTTOM", 0, 22)
 
 local slotButtons, activeSlots, cachedPreviewText = {}, {}, {}
 
@@ -78,6 +82,9 @@ function SEW:ApplyWheelPosition()
     if SEW.db and SEW.db.pinPosition and SEW.db.wheelPos then
         local p = SEW.db.wheelPos; f:SetPoint(p.point or "CENTER", UIParent, p.relPoint or "CENTER", p.x or 0, p.y or 0); return
     end
+    if SEW:PadActive() and SEW.db.padCenter then
+        f:SetPoint("CENTER", UIParent, "CENTER", 0, 0); return
+    end
     local s = UIParent:GetEffectiveScale(); local mx, my = GetCursorPosition()
     f:SetPoint("CENTER", UIParent, "BOTTOMLEFT", mx / s, my / s)
 end
@@ -90,7 +97,7 @@ function SEW:RefreshWheel()
     contextLabel:SetText(SEW.Contexts:Label(key) .. ((SEW.db and SEW.db.manualContext ~= "AUTO") and " [Fix]" or " [Auto]") .. ((SEW.db and SEW.db.pinPosition) and " [Pin]" or ""))
     previewLabel:SetText("")
     if NumPages() > 1 then
-        pageLabel:SetText(SEW.T("Seite %d/%d (Mausrad)"):format(currentPage, NumPages()))
+        pageLabel:SetText((SEW:PadActive() and SEW.T("Seite %d/%d (LB/RB)") or SEW.T("Seite %d/%d (Mausrad)")):format(currentPage, NumPages()))
     else
         pageLabel:SetText("")
     end
@@ -128,24 +135,93 @@ f:SetScript("OnKeyDown", function(self, key)
     if self.SetPropagateKeyboardInput then pcall(self.SetPropagateKeyboardInput, self, not handled) end
 end)
 
-f:EnableMouseWheel(true)
-f:SetScript("OnMouseWheel", function(_, delta)
+local function ChangePage(delta)
     if NumPages() < 2 then return end
     currentPage = currentPage - delta
     if currentPage < 1 then currentPage = NumPages() end
     if currentPage > NumPages() then currentPage = 1 end
     SEW:RefreshWheel()
+end
+
+f:EnableMouseWheel(true)
+f:SetScript("OnMouseWheel", function(_, delta) ChangePage(delta) end)
+
+-- =====================================================================
+-- Controller (Gamepad): Stick wählt Slot, A löst aus, B schließt, LB/RB blättern
+-- =====================================================================
+local HAS_PAD = (C_GamePad ~= nil) and (f.EnableGamePadButton ~= nil) and (f.EnableGamePadStick ~= nil)
+
+function SEW:PadActive()
+    if not HAS_PAD or not (SEW.db and SEW.db.padEnabled) then return false end
+    local v = GetCVar and GetCVar("GamePadEnable")
+    return v == "1"
+end
+
+local function SetPadCapture(on)
+    if not HAS_PAD then return end
+    local want = on and SEW:PadActive() or false
+    pcall(f.EnableGamePadButton, f, want)
+    pcall(f.EnableGamePadStick, f, want)
+    if not want then padSel = nil end
+end
+
+local function SetPadPropagate(self, propagate)
+    if self.SetPropagateGamePadInput then pcall(self.SetPropagateGamePadInput, self, propagate) end
+    if self.SetPropagateKeyboardInput then pcall(self.SetPropagateKeyboardInput, self, propagate) end
+end
+
+local function AngleToSlot(dx, dy)
+    local ang = math.atan2(dy, dx) + (math.pi / 2); if ang < 0 then ang = ang + 2 * math.pi end
+    local sec = (2 * math.pi) / NUM_SLOTS
+    return math.floor((ang + sec / 2) / sec) % NUM_SLOTS + 1
+end
+SEW._AngleToSlot = AngleToSlot
+
+local STICK_ALIAS = { Right = { Right = true, Camera = true }, Left = { Left = true, Movement = true } }
+
+f:SetScript("OnGamePadStick", function(_, stick, x, y, len)
+    local want = (SEW.db and SEW.db.padStick) or "Right"
+    if not (STICK_ALIAS[want] and STICK_ALIAS[want][stick]) then return end
+    len = len or math.sqrt((x or 0) ^ 2 + (y or 0) ^ 2)
+    if len >= PAD_SELECT then
+        padSel = AngleToSlot(x or 0, y or 0)
+        lastMouseX, lastMouseY = GetCursorPosition()
+    elseif len < PAD_RELEASE and SEW.db and SEW.db.padReleaseFires and padSel then
+        local n = padSel; padSel = nil
+        FireSlot(n)
+    end
+end)
+
+f:SetScript("OnGamePadButtonDown", function(self, button)
+    local handled = true
+    if button == "PAD1" then
+        if padSel then FireSlot(padSel) else handled = false end
+    elseif button == "PAD2" then
+        SEW:HideWheel()
+    elseif button == "PADLSHOULDER" or button == "PADDLEFT" then
+        ChangePage(1)
+    elseif button == "PADRSHOULDER" or button == "PADDRIGHT" then
+        ChangePage(-1)
+    else
+        handled = false
+    end
+    SetPadPropagate(self, not handled)
 end)
 
 function SEW:ShowWheel()
     optBtn:SetText("    " .. SEW.T("Optionen"))
     dragHint:SetText(SEW.T("Ziehen zum Verschieben | /sew config"))
     currentPage = 1
+    padSel = nil
+    padHint:SetText(SEW:PadActive() and SEW.T("Stick = wählen · A = auslösen · B = schließen") or "")
     SEW:ApplyWheelPosition(); SEW:RefreshWheel(); f:Show()
     SetKeyCapture(true)
+    SetPadCapture(true)
+    lastMouseX, lastMouseY = GetCursorPosition()
 end
 function SEW:HideWheel()
     SetKeyCapture(false)
+    SetPadCapture(false)
     f:Hide(); previewLabel:SetText("")
     for i = 1, NUM_SLOTS do slotButtons[i].highlight:Hide() end
 end
@@ -154,7 +230,11 @@ function SEW:IsWheelShown() return f:IsShown() end
 
 local hovered = nil
 f:SetScript("OnUpdate", function()
-    local h = (not optBtn:IsMouseOver()) and GetHoveredSlotIndex() or nil
+    if padSel and lastMouseX then
+        local mx, my = GetCursorPosition()
+        if math.abs(mx - lastMouseX) + math.abs(my - lastMouseY) > 8 then padSel = nil end
+    end
+    local h = padSel or ((not optBtn:IsMouseOver()) and GetHoveredSlotIndex() or nil)
     hovered = h
     for i = 1, NUM_SLOTS do
         local s = activeSlots[SlotIndex(i)]

@@ -2,7 +2,7 @@
 ## Title: SmartEmoteWheel
 ## Notes: Context-aware emote & voice-line wheel / Kontextabhängiges Emote- und Spruch-Rad
 ## Author: PapaDerNerd
-## Version: 1.0.0
+## Version: 1.1.0
 ## SavedVariables: SmartEmoteWheelDB
 ## SavedVariablesPerCharacter: SmartEmoteWheelCharDB
 
