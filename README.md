@@ -63,6 +63,21 @@ Interface\AddOns\SmartEmoteWheel\Icons\sew_attack.tga
 …
 ```
 
+## Erste Schritte
+
+1. **Addon prüfen:** Nach dem Einloggen steht im Chat „SmartEmoteWheel … geladen“. Dann läuft das Addon.
+2. **Rad öffnen:** Am Anfang ist noch keine Taste belegt. Gib im Chat `/sew` ein. Zeigst du mit der Maus auf einen Slot, siehst du in der Mitte vorab den Spruch. Linksklick löst den Slot aus, ESC schließt das Rad.
+3. **Taste belegen:** Klicke oben am Rad auf **Optionen** (oder gib `/sew config` ein). Klicke unten rechts auf **Taste: nicht belegt** und drücke eine freie Taste. Eine schon belegte Taste verliert ihre bisherige Funktion.
+4. **Slots anpassen:** Wähle im Reiter **Slots** links einen Kontext und klicke in der Mitte auf einen Slot. Darunter änderst du Titel, Emote, Spruch und Chat-Kanal, rechts das Symbol. Per Ziehen sortierst du die Slots, **Seite 2** zeigt die Slots 9–16.
+
+**Die Reiter im Optionen-Fenster**
+
+- **Slots:** Emotes, Sprüche und Symbole pro Kontext
+- **Eigene Kontexte:** eigene Räder, z. B. für eine Zone, ein Ziel oder das Auktionshaus
+- **Automatik:** automatische Reaktionen, z. B. bei Stufenaufstieg oder Handel (standardmäßig aus)
+- **Teilen:** Slots als Code exportieren und importieren
+- **Allgemein:** Sprüche, Halten & Loslassen, Zahlentasten, zweite Seite, Rad-Position, Charakter-Profil, Sprache, Controller
+
 ## Bedienung
 
 | Aktion | So geht's |
@@ -151,6 +166,21 @@ Lua-Dateien bitte als **UTF-8** speichern, sonst werden Umlaute im Spiel falsch 
 Press a key to open an 8-slot radial menu. The slots change with what you're doing: trading, dead, PvP, dungeon, combat, group, mounted, crafting/fishing, city RP, or out in the world. Optional voice lines are picked to match your character's race and gender. The addon is available in **English and German**: it follows your game client automatically, or you can switch it in the options or with `/sew lang en|de|auto`.
 
 **Install:** get it on [CurseForge](https://www.curseforge.com/wow/addons/smartemotewheel) (the CurseForge app installs and updates it for you), or download the latest release ZIP and extract the `SmartEmoteWheel` folder into `…\_forever_\Interface\AddOns\`.
+
+### Getting started
+
+1. **Check the addon:** after logging in, the chat shows "SmartEmoteWheel … loaded". That means it is running.
+2. **Open the wheel:** no key is bound at first. Type `/sew` in the chat. Point at a slot to preview its line in the center. Left-click fires the slot, ESC closes the wheel.
+3. **Bind a key:** click **Options** on top of the wheel (or type `/sew config`). Click **Key: not bound** at the bottom right and press a free key. A key that is already in use loses its old function.
+4. **Customize slots:** in the **Slots** tab, pick a context on the left and click a slot in the middle. Below it you change the title, emote, line and chat channel; the icon is on the right. Drag slots to sort them, **Page 2** shows slots 9–16.
+
+**Tabs in the options window**
+
+- **Slots:** emotes, lines and icons per context
+- **Custom contexts:** your own wheels, e.g. for a zone, a target or the auction house
+- **Automatik** (automation): automatic reactions, e.g. on level up or trade (off by default)
+- **Teilen** (sharing): export and import slots as a code
+- **General:** voice lines, hold & release, number keys, second page, wheel position, character profile, language, controller
 
 **Use:**
 - Bind a key in the options window (`/sew config` → "Key" button) or under *ESC → Key Bindings → AddOns*.
